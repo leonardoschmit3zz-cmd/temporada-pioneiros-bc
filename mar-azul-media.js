@@ -120,3 +120,45 @@ if (openInstagram) openInstagram.onclick = () => {
   target.hidden = false;
   openInstagram.hidden = true;
 };
+
+const profileLink = document.querySelector('.instagram-credit, .host small a[href*="instagram.com/"]');
+const profilePhoto = document.querySelector('.host img');
+if (profileLink && profilePhoto) {
+  const handle = '@' + new URL(profileLink.href).pathname.split('/').filter(Boolean)[0];
+  const floatingStyles = document.createElement('style');
+  floatingStyles.textContent = `
+  .instagram-credit{display:none!important}
+  .host-float{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:.55rem;max-width:calc(100vw - 28px);min-height:46px;border:1px solid #fff5;border-radius:999px;background:#191919;color:#fff;padding:4px 12px 4px 4px;box-shadow:0 4px 16px #0005;font:650 .78rem system-ui;cursor:pointer}
+  .host-float img,.host-contact img{width:38px;height:38px;border-radius:50%;object-fit:cover;display:block}
+  .host-contact{position:fixed;inset:0;width:min(390px,calc(100% - 32px));max-width:none;margin:auto;padding:1.3rem;background:#fbf3e3;color:#181818;border:0;border-radius:14px;text-align:left;box-sizing:border-box}
+  .host-contact::backdrop{background:#0008}
+  .host-contact header{display:flex;align-items:center;gap:.7rem}.host-contact h2{font:700 1.25rem/1.2 system-ui;margin:0;color:inherit}
+  .host-contact p{margin:.65rem 0 1rem}
+  .host-contact form{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:0}
+  .host-contact a,.host-contact button{padding:.6rem .85rem;border:1px solid #9a391d;border-radius:999px;background:#9a391d;color:#fff;font:650 .9rem system-ui;text-decoration:none;cursor:pointer}
+  .host-contact button{background:transparent;color:#222;border-color:#777}
+  `;
+  document.head.append(floatingStyles);
+  const trigger = document.createElement('button');
+  trigger.className = 'host-float';
+  trigger.type = 'button';
+  trigger.setAttribute('aria-label','Falar com Dwight no Instagram');
+  trigger.setAttribute('aria-haspopup','dialog');
+  const avatar = document.createElement('img');
+  avatar.src = profilePhoto.src;
+  avatar.alt = '';
+  const label = document.createElement('span');
+  label.textContent = handle;
+  trigger.append(avatar,label);
+  const contact = document.createElement('dialog');
+  contact.className = 'host-contact';
+  contact.setAttribute('aria-labelledby','dwight-contact-title');
+  contact.innerHTML = '<header><h2 id="dwight-contact-title">Falar com Dwight</h2></header><p></p><form method="dialog"><a>Continuar no Instagram</a><button>Fechar</button></form>';
+  contact.querySelector('header').prepend(avatar.cloneNode());
+  contact.querySelector('p').textContent = handle;
+  const instagram = contact.querySelector('a');
+  instagram.href = profileLink.href;
+  instagram.addEventListener('click',()=>contact.close());
+  trigger.addEventListener('click',()=>contact.showModal());
+  document.body.append(trigger,contact);
+}
