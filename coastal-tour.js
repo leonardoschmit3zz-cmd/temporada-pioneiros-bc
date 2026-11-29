@@ -58,3 +58,10 @@ for (const gallery of document.querySelectorAll('mar-azul-photos')) {
     if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();show(index+(event.key==='ArrowLeft'?-1:1));}
   });
 }
+
+for (const frame of document.querySelectorAll('[data-coastal-tour] iframe')) {
+  const map = new URL(frame.src);
+  map.searchParams.set('q', 'Condomínio Edifício Mar Azul, Rua Miguel Matte, 130, Balneário Camboriú, SC');
+  map.searchParams.set('z', '16');
+  frame.src = map.href;
+}
