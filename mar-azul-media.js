@@ -187,3 +187,8 @@ if (amenitySummary) {
 <article><h3>Durante a estadia</h3><ul><li>Até <strong>4 hóspedes</strong> e estadia mínima de <strong>2 noites</strong>.</li><li>Os livros e algumas peças de decoração ficam no apartamento.</li><li>O relógio antigo fica no local e deve permanecer desligado.</li></ul></article>
 </div></section>`);
 }
+
+if (document.documentElement.classList.contains('litoral')) {
+  const hero = document.querySelector('.proposta-topo');
+  hero?.style.setProperty('background-image','linear-gradient(90deg,#0d2f3cee,#0d2f3c72), url("/media/deck-prainha-16x9.webp")','important');
+}
