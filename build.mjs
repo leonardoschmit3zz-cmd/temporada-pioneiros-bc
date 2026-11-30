@@ -3,7 +3,7 @@ import { rm, mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const address = new URL(process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:3000');
 if (!['https:', 'http:'].includes(address.protocol)) throw new Error('Invalid site URL');
-const canonical = new URL('/', address).href;
+const canonical = new URL('/proposta.html?estilo=litoral', address).href;
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 const source = await readFile('index.html', 'utf8');
 const page = source.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/, (_, raw) => {
@@ -90,6 +90,8 @@ const coastalImages = JSON.parse(await readFile('coastal-images.json','utf8'));
 await writeFile('dist/media/barra-norte-drone-poster.webp', Buffer.from(coastalImages.poster,'base64'));
 const originalProposal = await readFile('proposta.html', 'utf8');
 const proposal = originalProposal
+  .replace('<meta name="robots" content="noindex,follow">', '')
+  .replace('</title>', () => '</title>\n' + seo)
   .replace('<a href="/">Ver versão original</a>', '<a href="/?visual=original">Ver versão original</a>')
   .replace('</head>', () => promoStyles + localStyles + coastStyles + refreshedStyles + "<style>\n.proposta-topo{background:linear-gradient(105deg,#091914f5 0%,#091914c4 45%,#09191469 100%),url('/media/proposta-reveillon.webp') center 41%/cover no-repeat;color:#fff;padding-bottom:1.2rem}\n.proposta-topo .top{border-color:#ffffff45}.proposta-topo .place,.proposta-topo .hero p.desc{color:#f0f3ed}.proposta-topo a.secondary{border-color:#fff;color:#fff;background:#142c29c7}\n.proposta-topo .hero figcaption{color:#fff;text-shadow:0 1px 4px #000}\n.host-minimal .host{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;padding:1rem 0;color:#142c29}.host-minimal .host img{width:53px;height:53px;border-radius:50%;object-fit:cover}\n.host-minimal .host strong,.host-minimal .host small{display:block}.host-minimal .hostLinks{display:flex;gap:.4rem;margin-inline-start:auto}\n.host-minimal .hostLinks a{display:grid;place-items:center;width:44px;height:44px;border:1px solid #c6d1ca;border-radius:50%;background:#fff;color:#153c34}\n.host-minimal .hostLinks svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.5}\n.instagram-credit{position:absolute;top:.75rem;right:.75rem;padding:.3rem .55rem;border-radius:5px;text-decoration:none;color:white;background:#142c29b8;font:550 .73rem/1.3 system-ui}\n@media(max-width:730px){.proposta-topo .media-hero mar-azul-photos{color:#fff}.proposta-topo .hero{padding-top:1rem}.proposta-topo .top{gap:.5rem}}\n</style>" + '</head>')
   .replace('<header class="top wrap">', '<header class="top wrap">')
