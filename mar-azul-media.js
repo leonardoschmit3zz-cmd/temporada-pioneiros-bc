@@ -189,6 +189,7 @@ if (amenitySummary) {
 }
 
 if (document.documentElement.classList.contains('litoral')) {
-  const hero = document.querySelector('.proposta-topo');
-  hero?.style.setProperty('background-image','linear-gradient(90deg,#0d2f3cee,#0d2f3c72), url("/media/deck-prainha-16x9.webp")','important');
+  const palette = document.createElement('style');
+  palette.textContent = "html.litoral{--paper:#fff;--ink:#181818;--green:#161616;--muted:#565656}\nhtml.litoral body,html.litoral .top,html.litoral .local-panel{background:#fff;color:#171717}\nhtml.litoral .proposta-topo{position:relative;isolation:isolate;background:#151515!important}\nhtml.litoral .proposta-topo::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#000d,#0004),url('/media/deck-prainha-16x9.webp') 88% 58% / cover no-repeat;filter:grayscale(1);pointer-events:none}\nhtml.litoral .proposta-topo .hero h1,html.litoral .proposta-topo .hero .place,html.litoral .proposta-topo .hero p.desc,html.litoral .proposta-topo .hero figcaption{color:#fff!important}\nhtml.litoral .top .cta,html.litoral .proposta-topo .hero a.cta:not(.secondary),html.litoral .reserve .cta,html.litoral .proposta-topo .hero .cta.secondary{background:#171717!important;color:#fff!important;border-color:#888!important}\nhtml.litoral .proposta-topo .media-hero mar-azul-photos,html.litoral .area{background:#171717!important;color:#fff!important}\nhtml.litoral .facts{background:#efefef;color:#171717}\nhtml.litoral .facts li+li,html.litoral .stay-grid article{border-color:#d1d1d1}\nhtml.litoral .stay-grid article,html.litoral .host-contact{background:#fff;color:#171717}\nhtml.litoral .host-contact a{background:#171717;border-color:#171717}\n@media(max-width:730px){html.litoral .proposta-topo::before{background-image:linear-gradient(0deg,#000a,#0005),url('/media/deck-prainha-16x9.webp');background-position:91% 58%}}";
+  document.head.append(palette);
 }
