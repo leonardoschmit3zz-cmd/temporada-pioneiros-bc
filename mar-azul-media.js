@@ -225,36 +225,102 @@ if (priceGrid) {
   new MutationObserver(compactNightlyRates).observe(priceGrid,{subtree:true,childList:true,characterData:true});
 }
 
-const nearby = document.getElementById('nearby');
-const originalWalk = nearby?.querySelector('#walkMotion');
-if (originalWalk) {
-  const destinations = [
-    ['Roda-gigante','M317 47v11m-10 0h20m-10-12 7 12h-14z M331 32a14 14 0 1 1-28 0 14 14 0 0 1 28 0z M303 32h28m-14-14v28m-10-24 20 20m0-20-20 20'],
-    ['Mercados e cafés','M303 35h30l-3-12h-24z M305 35v22h26V35m-18 22V43h10v14'],
-    ['Deck e Prainha','M302 44h33m-31-10v20m9-20v20m9-20v20m10-20v20m-34 6q7-5 14 0t14 0t14 0'],
-    ['Garagem','M302 57V27h31v30m-27-5h23v-9l-4-7h-15l-4 7z m1-8h20'],
-    ['Quarto','M302 57V30m0 22h32v5m-32-13h32v8m-28-8v-7h10v7m0 0v-4h15l3 4'],
-    ['Réveillon','M316 25v-9m0 21v9m-6-15h-9m21 0h9m-19-4-6-6m14 14 6 6m-6-14 6-6m-14 14-6 6m28 1v10m-5-5h10']
+
+const oldHighlights = document.getElementById('nearby');
+const coverFacts = document.querySelector('ul.facts.wrap');
+if (oldHighlights || coverFacts) {
+  const oldPause = oldHighlights?.querySelector('#nearbyPause');
+  if (oldHighlights?.dataset.play === 'on') oldPause?.click();
+  const points = [
+    ['Barra Norte','Roda-gigante','A FG Big Wheel fica na Estrada da Rainha, perto do Pontal Norte.','Ver no mapa','https://www.google.com/maps/search/?api=1&query=FG+Big+Wheel+Balneario+Camboriu','wheel'],
+    ['Orla','Praia Central','Do Mar Azul à Praia Central · 2 a 5 minutos a pé, tempo estimado.','Ver localização','/proposta.html?estilo=litoral#local','beach'],
+    ['Comércio','Mercados e cafés','Mercados, padarias e cafés no entorno da Rua Miguel Matte.','Ver comércio no mapa','https://www.google.com/maps/search/?api=1&query=mercados+Rua+Miguel+Matte+130+Balneario+Camboriu','store'],
+    ['Passeios','Deck e Prainha','O deck costeiro do Pontal Norte dá acesso à Praia do Canto.','Ver o passeio','/proposta.html?estilo=litoral#local','deck'],
+    ['Mar Azul','Uma vaga rotativa','Uma vaga de garagem por estadia, com acesso pela Rua Miguel Matte.','Ver fotos do apartamento','/proposta.html?estilo=litoral#apartamento','car'],
+    ['Apartamento','Até 4 hóspedes','Cama king no quarto, sofá retrátil e cama compacta na sala.','Ver fotos do apartamento','/proposta.html?estilo=litoral#apartamento','bed'],
+    ['Temporada','Réveillon na Barra Norte','Confira as noites de Réveillon no calendário.','Consultar datas','/?reserva=1','fireworks']
   ];
-  const cards = [...nearby.querySelectorAll('.nearby-cards article')];
-  originalWalk.classList.add('nearby-route');
-  cards.slice(1).forEach((card,index)=>{
-    const [label,shape] = destinations[index];
-    const walk = originalWalk.cloneNode(true);
-    walk.removeAttribute('id');
-    walk.classList.add('nearby-route');
-    walk.setAttribute('aria-label','Animação ilustrativa do Mar Azul até '+label);
-    walk.querySelector('g path:last-child').setAttribute('d',shape);
-    card.querySelector('a').before(walk);
-  });
-  const updateWalks = () => {
-    const playing = nearby.dataset.play === 'on' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    for (const card of cards) {
-      const walk = card.querySelector('.nearby-route');
-      if (playing && !card.hidden) walk.unpauseAnimations?.();
-      else walk.pauseAnimations?.();
-    }
+  const details = {
+    beach:'M0 19V-1m-16 0q16-22 32 0zm-20 24q7-6 14 0t14 0t14 0',
+    store:'M-17 0h34l-4-13h-26z M-15 0v21h30V0m-19 21V7h9v14',
+    deck:'M-20 8h40m-38-13v22m12-22v22m12-22v22m12-22v22m-40 6q7-5 14 0t14 0t14 0',
+    car:'M-17 11v-9l6-10h22l6 10v9zm0-9h34m-27 9v5m20-5v5',
+    bed:'M-19 18V-7m0 20h37v5m-37-14h37v9m-32-9v-5h10v5m0 0v-6h17l5 6',
+    fireworks:'M-9 -5v-14m0 28v9m-7-23h-12m27 0h11m-25-7-6-6m19 21 7 6m-7-21 6-6m-20 21-6 6m34 0V-4m-6 6h12'
   };
-  updateWalks();
-  new MutationObserver(updateWalks).observe(nearby,{subtree:true,attributes:true,attributeFilter:['data-play','hidden']});
+  const styles = document.createElement('style');
+  styles.textContent = `
+  .seven-highlights{box-sizing:border-box;max-width:620px;width:calc(100% - 32px);margin:24px auto;padding:18px;border-radius:18px;background:#171717;color:#fff;border:1px solid #444}
+  .seven-highlights h2{color:inherit;margin:0;font-size:clamp(1.5rem,4vw,2rem)}
+  .seven-highlights p{margin:.3rem 0;color:#f2f2f2}.seven-highlights .seven-tag{font:bold .75rem system-ui;letter-spacing:.08em;text-transform:uppercase}
+  .seven-highlights svg{display:block;width:100%;height:auto;max-height:125px;border-radius:10px;margin:.7rem 0}
+  .seven-highlights a{color:#fff;text-underline-offset:3px}.seven-controls{display:flex;align-items:center;gap:.55rem;margin-top:.7rem}
+  .seven-controls button{border:1px solid #888;background:#242424;color:#fff;border-radius:999px;min-width:40px;min-height:40px;padding:.4rem .65rem;font:inherit;cursor:pointer}
+  .seven-controls .seven-toggle{margin-left:auto}.seven-progress{height:3px;background:#555;margin-top:12px}.seven-progress i{display:block;height:100%;background:#ddd;width:0}
+  `;
+  document.head.append(styles);
+  const section = document.createElement('section');
+  section.className='seven-highlights';
+  section.setAttribute('aria-label','Destaques da Barra Norte');
+  section.innerHTML='<p class="seven-tag"></p><h2></h2><p class="seven-copy"></p><svg viewBox="0 0 360 94" aria-hidden="true"><rect class="seven-sky" width="360" height="94" fill="#d9e4e7"/><circle class="seven-sun" cx="62" cy="21" r="9" fill="#fff5ca"/><g class="seven-streets" stroke="#354351" stroke-width="2" fill="none"><path d="M13 70V34h24v36m-28 0h32m-22-27h4m5 0h4m-13 8h4m5 0h4m-13 8h4m5 0h4"/></g><path class="seven-dots" d="M44 72C105 72 118 48 174 56S241 78 290 64" fill="none" stroke="#53636b" stroke-width="2" stroke-dasharray="5 6"/><g class="seven-actor" fill="none" stroke="#614008" stroke-width="2.6" stroke-linecap="round"><circle cx="0" cy="-16" r="3" fill="currentColor"/><path d="M0-12v7m-5-2 5-4 5 2"/><path class="seven-legs" d="M0-5l5 6m-5-6-5 6"/></g><g class="seven-end" transform="translate(321 53)" fill="none" stroke="#354351" stroke-width="2" stroke-linejoin="round"></g></svg><a class="seven-link"></a><div class="seven-controls"><button type="button" class="seven-prev" aria-label="Destaque anterior">‹</button><span class="seven-count"></span><button type="button" class="seven-next" aria-label="Próximo destaque">›</button><button type="button" class="seven-toggle"></button></div><div class="seven-progress" aria-hidden="true"><i></i></div>';
+  if (oldHighlights) oldHighlights.replaceWith(section);
+  else coverFacts.after(section);
+  const pick = selector => section.querySelector(selector);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const route = pick('.seven-dots'), actor = pick('.seven-actor'), end = pick('.seven-end'), sun = pick('.seven-sun'), sky = pick('.seven-sky');
+  const nightStrokes = [pick('.seven-streets'), end];
+  const spokes = Array.from({length:12},(_,i)=>{
+    const angle=i*Math.PI/6;
+    return '<line x1="0" y1="-5" x2="'+(19*Math.cos(angle)).toFixed(2)+'" y2="'+(-5+19*Math.sin(angle)).toFixed(2)+'"/>';
+  }).join('');
+  const duration = 4500;
+  let index=0, elapsed=0, last=0, raf=0, active=!reduced.matches, visible=false;
+  function draw(){
+    const phase=(elapsed%duration)/duration;
+    const night=Math.max(0,Math.min(1,(phase-.24)/.53));
+    const mix=(a,b)=>Math.round(a+(b-a)*night);
+    const point=route.getPointAtLength(route.getTotalLength()*phase);
+    actor.setAttribute('transform','translate('+point.x+' '+point.y+')');
+    const stride=active&&!reduced.matches ? Math.sin(phase*52)*6 : 3;
+    pick('.seven-legs').setAttribute('d','M0-5l'+stride+' 6m'+(-stride)+'-6 '+(-stride)+' 6');
+    sky.setAttribute('fill','rgb('+mix(215,18)+','+mix(227,27)+','+mix(230,48)+')');
+    sun.setAttribute('cx',String(62+phase*40));
+    sun.setAttribute('fill',night>.55?'#e3e9ff':'#fff5ca');
+    nightStrokes.forEach(group=>group.setAttribute('stroke',night>.48?'#dee6ff':'#354351'));
+    route.setAttribute('stroke',night>.48?'#efd48f':'#53636b');
+    actor.setAttribute('stroke',night>.48?'#ffe39a':'#614008');
+    pick('.seven-progress i').style.width=(100*elapsed/(3*duration))+'%';
+    end.querySelectorAll('line').forEach((spoke,i)=>{spoke.style.stroke=index===0&&night>.36?'hsl('+((i*30+phase*470)%360)+' 100% 67%)':'';});
+  }
+  function show(next){
+    index=(next+points.length)%points.length;
+    elapsed=0;last=0;
+    const [tag,title,copy,linkText,href,kind]=points[index];
+    pick('.seven-tag').textContent=tag;
+    pick('h2').textContent=title;
+    pick('.seven-copy').textContent=copy;
+    const link=pick('.seven-link');
+    link.textContent=linkText;link.href=href;
+    pick('.seven-count').textContent=(index+1)+' / '+points.length;
+    end.innerHTML=kind==='wheel'?'<path d="M0 0l-11 23h22ZM-14 23h28"/><circle cx="0" cy="-5" r="19"/>'+spokes:'<path d="'+details[kind]+'"/>';
+    draw();
+  }
+  function tick(now){
+    if(last)elapsed+=Math.min(now-last,100);
+    last=now;
+    if(elapsed>=3*duration){show(index+1);last=now;}
+    draw();raf=requestAnimationFrame(tick);
+  }
+  function sync(){
+    cancelAnimationFrame(raf);last=0;
+    pick('.seven-toggle').textContent=active?'Pausar':'Reproduzir';
+    if(active&&visible&&!document.hidden)raf=requestAnimationFrame(tick);
+  }
+  pick('.seven-prev').onclick=()=>show(index-1);
+  pick('.seven-next').onclick=()=>show(index+1);
+  pick('.seven-toggle').onclick=()=>{active=!active;sync();};
+  document.addEventListener('visibilitychange',sync);
+  reduced.addEventListener('change',()=>{active=!reduced.matches;sync();});
+  show(0);sync();
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();},{threshold:.25}).observe(section);
 }
