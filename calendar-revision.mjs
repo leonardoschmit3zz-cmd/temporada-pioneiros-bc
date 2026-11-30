@@ -39,15 +39,10 @@ const changes = [
   combo.hidden=true;
 `],
   ["  summary.textContent+=' · '+currency.format(quote.total)+' em hospedagem';", `  summary.textContent+=' · Total '+currency.format(quote.total);
-  if(count===1){
-    summary.textContent+=' · Mínimo de 2 noites para solicitar reserva.';
-    whatsapp.hidden=true;
-    whatsapp.removeAttribute('href');
-    return;
-  }`],
+`],
   ["start=null;end=null;selectionError='';renderCalendar();","start=null;end=null;anchor=null;selectionError='';renderCalendar();"],
   ["Réveillon de 29/12/2026 a 03/01/2027: R$ 8.490 por 5 noites. Carnaval de 05 a 10/02/2027: R$ 3.500 por 5 noites.", "Réveillon de 29/12/2026 a 02/01/2027: R$ 1.698 por noite. Carnaval de 05 a 09/02/2027: R$ 700 por noite."],
-  ["Réveillon e Carnaval têm pacotes de 5 noites. ",""],
+  ["Mínimo de 2 noites. Réveillon e Carnaval têm pacotes de 5 noites. ", "Reserve a partir de 1 noite. "],
   ["Preço por noite. Réveillon e Carnaval são pacotes de 5 noites.", "Clique na primeira e na última noite. Para ajustar o total, clique em outra última noite ou em Limpar."]
 ];
 export function reviseCalendar(source){
