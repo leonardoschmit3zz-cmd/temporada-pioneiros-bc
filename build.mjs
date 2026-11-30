@@ -88,7 +88,6 @@ if (droneVideo.subarray(4,8).toString() !== 'ftyp') throw new Error('Corte aére
 await writeFile('dist/media/barra-norte-drone-20s.mp4', droneVideo);
 const coastalImages = JSON.parse(await readFile('coastal-images.json','utf8'));
 await writeFile('dist/media/barra-norte-drone-poster.webp', Buffer.from(coastalImages.poster,'base64'));
-await writeFile('dist/media/fachada-atual.webp', Buffer.from(coastalImages.facade,'base64'));
 const originalProposal = await readFile('proposta.html', 'utf8');
 const proposal = originalProposal
   .replace('<a href="/">Ver versão original</a>', '<a href="/?visual=original">Ver versão original</a>')
