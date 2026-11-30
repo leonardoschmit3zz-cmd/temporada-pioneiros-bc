@@ -162,3 +162,28 @@ if (profileLink && profilePhoto) {
   trigger.addEventListener('click',()=>contact.showModal());
   document.body.append(trigger,contact);
 }
+
+for (const link of document.querySelectorAll('.host a[href^="https://wa.me/"]')) {
+  link.setAttribute('aria-label','Falar com a anfitriã no WhatsApp');
+  link.title = 'Falar com a anfitriã no WhatsApp';
+  const icon = link.querySelector('svg');
+  if (icon) {
+    icon.setAttribute('viewBox','0 0 24 24');
+    icon.style.cssText = 'width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round';
+    icon.innerHTML = '<path d="M20.7 11.8a8.7 8.7 0 0 1-12.9 7.6l-4.3 1.1 1.2-4.2a8.7 8.7 0 1 1 16-4.5Z"/><path d="M8.2 7.5c.7-.4 1-.3 1.3.3l.9 1.8c.2.4 0 .7-.6 1.2.5 1.2 1.5 2.2 2.8 2.8.5-.6.8-.8 1.2-.6l1.8.9c.7.3.7.7.4 1.3-.6 1.1-1.9 1.1-3.1.6-2.5-1-4.6-3.1-5.6-5.6-.4-1.1-.2-2.1.9-2.7Z"/>';
+  }
+}
+const amenitySummary = document.querySelector('ul.facts.wrap');
+if (amenitySummary) {
+  const detailsStyle = document.createElement('style');
+  detailsStyle.textContent = '.stay-details{padding-block:clamp(2rem,5vw,4.5rem)}.stay-details header{margin-bottom:1.4rem}.stay-details header p{margin-top:.75rem;max-width:64ch}.stay-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.stay-grid article{min-width:0;background:#fffaf1;border:1px solid #d9cebb;border-radius:14px;padding:clamp(1rem,2vw,1.45rem)}.stay-grid h3{font-size:clamp(1.25rem,2.1vw,1.7rem);line-height:1.15}.stay-grid ul,.stay-grid ol{padding-inline-start:1.25rem;margin:.8rem 0 0}.stay-grid li+li{margin-top:.55rem}.stay-grid a{display:inline-block;margin-top:.8rem;font-weight:650}@media(max-width:850px){.stay-grid{grid-template-columns:1fr}.stay-details h2{font-size:clamp(2rem,8vw,3.5rem)}}';
+  document.head.append(detailsStyle);
+  amenitySummary.insertAdjacentHTML('afterend',`
+<section class="stay-details wrap" aria-labelledby="stay-title">
+<header><h2 id="stay-title">Conforto no Mar Azul</h2><p>Apartamento bem cuidado, com ambientes integrados e bastante espaço para guardar roupas e malas, pensado para uma estadia confortável de até quatro hóspedes.</p></header>
+<div class="stay-grid">
+<article><h3>Ambientes e móveis</h3><ul><li><strong>1 quarto</strong> com <strong>1 cama king</strong> e espaço para roupas e malas.</li><li><strong>1 sala integrada</strong> com <strong>1 sofá retrátil</strong> e <strong>1 cama compacta</strong>.</li><li><strong>1 cozinha integrada</strong> e direito a <strong>1 vaga rotativa</strong> por locação.</li></ul></article>
+<article><h3>Como funciona a locação</h3><ol><li>Consulte as datas e o valor no calendário.</li><li>Envie o período à anfitriã para confirmar a disponibilidade e as condições da estadia.</li><li>Quer conhecer o apartamento antes de reservar? Combine uma visita com a anfitriã.</li></ol><a href="/?reserva=1">Consultar datas</a></article>
+<article><h3>Durante a estadia</h3><ul><li>Até <strong>4 hóspedes</strong> e estadia mínima de <strong>2 noites</strong>.</li><li>Os livros e algumas peças de decoração ficam no apartamento.</li><li>O relógio antigo fica no local e deve permanecer desligado.</li></ul></article>
+</div></section>`);
+}
