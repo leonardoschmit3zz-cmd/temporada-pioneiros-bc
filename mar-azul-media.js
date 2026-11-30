@@ -193,3 +193,68 @@ if (document.documentElement.classList.contains('litoral')) {
   palette.textContent = "html.litoral{--paper:#fff;--ink:#181818;--green:#161616;--muted:#565656}\nhtml.litoral body,html.litoral .top,html.litoral .local-panel{background:#fff;color:#171717}\nhtml.litoral .proposta-topo{position:relative;isolation:isolate;background:#151515!important}\nhtml.litoral .proposta-topo::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#000d,#0004),url('/media/deck-prainha-16x9.webp') 88% 58% / cover no-repeat;filter:grayscale(1);pointer-events:none}\nhtml.litoral .proposta-topo .hero h1,html.litoral .proposta-topo .hero .place,html.litoral .proposta-topo .hero p.desc,html.litoral .proposta-topo .hero figcaption{color:#fff!important}\nhtml.litoral .top .cta,html.litoral .proposta-topo .hero a.cta:not(.secondary),html.litoral .reserve .cta,html.litoral .proposta-topo .hero .cta.secondary{background:#171717!important;color:#fff!important;border-color:#888!important}\nhtml.litoral .proposta-topo .media-hero mar-azul-photos,html.litoral .area{background:#171717!important;color:#fff!important}\nhtml.litoral .facts{background:#efefef;color:#171717}\nhtml.litoral .facts li+li,html.litoral .stay-grid article{border-color:#d1d1d1}\nhtml.litoral .stay-grid article,html.litoral .host-contact{background:#fff;color:#171717}\nhtml.litoral .host-contact a{background:#171717;border-color:#171717}\n@media(max-width:730px){html.litoral .proposta-topo::before{background-image:linear-gradient(0deg,#000a,#0005),url('/media/deck-prainha-16x9.webp');background-position:91% 58%}}";
   document.head.append(palette);
 }
+
+const contrastStyles = document.createElement('style');
+contrastStyles.textContent = `
+.region-video video { background:#111 }
+html.booking-minimal, html.booking-minimal body { background:#fff;color:#171717 }
+html.booking-minimal .booking-facts,html.booking-minimal .booking-page,html.booking-minimal .booking-facts h2,html.booking-minimal .booking-facts p,html.booking-minimal .booking-page>.return,html.booking-minimal .local-panel {color:#171717;background:#fff}
+html.booking-minimal #dates :is(h1,p,small,.weekday,.monthbar,.day-price,.day,.host a,.host strong) {color:#202020}
+html.booking-minimal #dates :is(button,.hostLinks a) {background:#f4f4f4;border-color:#ccc;color:#202020}
+html.booking-minimal #dates button[aria-pressed=true],html.booking-minimal #dates .actions a {background:#171717;color:#fff}
+html.booking-minimal #nearby {background:#161616;color:#fff;border-color:#444}
+html.booking-minimal #nearby .nearby-light {display:none}
+html.booking-minimal #nearby :is(a,.nearby-tag,#nearbyCount) {color:#eee}
+html.booking-minimal #nearby button {background:#242424;color:#fff;border-color:#888}
+#dates #calendar {grid-template-columns:repeat(7,minmax(0,1fr));column-gap:3px}
+#dates .priced-day {min-width:0;grid-template-columns:minmax(0,1fr);text-align:center}
+#dates .day-price {max-width:100%;font-size:clamp(.56rem,2.35vw,.7rem);line-height:1.2;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#nearby .nearby-route {display:block;width:min(100%,360px);height:auto;margin:.15rem auto}
+`;
+document.head.append(contrastStyles);
+
+const priceGrid = document.getElementById('calendar');
+if (priceGrid) {
+  function compactNightlyRates() {
+    for (const price of priceGrid.querySelectorAll('.day-price')) {
+      const value = price.textContent.replace(/,00$/, '');
+      if (value !== price.textContent) price.textContent = value;
+    }
+  }
+  compactNightlyRates();
+  new MutationObserver(compactNightlyRates).observe(priceGrid,{subtree:true,childList:true,characterData:true});
+}
+
+const nearby = document.getElementById('nearby');
+const originalWalk = nearby?.querySelector('#walkMotion');
+if (originalWalk) {
+  const destinations = [
+    ['Roda-gigante','M317 47v11m-10 0h20m-10-12 7 12h-14z M331 32a14 14 0 1 1-28 0 14 14 0 0 1 28 0z M303 32h28m-14-14v28m-10-24 20 20m0-20-20 20'],
+    ['Mercados e cafés','M303 35h30l-3-12h-24z M305 35v22h26V35m-18 22V43h10v14'],
+    ['Deck e Prainha','M302 44h33m-31-10v20m9-20v20m9-20v20m10-20v20m-34 6q7-5 14 0t14 0t14 0'],
+    ['Garagem','M302 57V27h31v30m-27-5h23v-9l-4-7h-15l-4 7z m1-8h20'],
+    ['Quarto','M302 57V30m0 22h32v5m-32-13h32v8m-28-8v-7h10v7m0 0v-4h15l3 4'],
+    ['Réveillon','M316 25v-9m0 21v9m-6-15h-9m21 0h9m-19-4-6-6m14 14 6 6m-6-14 6-6m-14 14-6 6m28 1v10m-5-5h10']
+  ];
+  const cards = [...nearby.querySelectorAll('.nearby-cards article')];
+  originalWalk.classList.add('nearby-route');
+  cards.slice(1).forEach((card,index)=>{
+    const [label,shape] = destinations[index];
+    const walk = originalWalk.cloneNode(true);
+    walk.removeAttribute('id');
+    walk.classList.add('nearby-route');
+    walk.setAttribute('aria-label','Animação ilustrativa do Mar Azul até '+label);
+    walk.querySelector('g path:last-child').setAttribute('d',shape);
+    card.querySelector('a').before(walk);
+  });
+  const updateWalks = () => {
+    const playing = nearby.dataset.play === 'on' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (const card of cards) {
+      const walk = card.querySelector('.nearby-route');
+      if (playing && !card.hidden) walk.unpauseAnimations?.();
+      else walk.pauseAnimations?.();
+    }
+  };
+  updateWalks();
+  new MutationObserver(updateWalks).observe(nearby,{subtree:true,attributes:true,attributeFilter:['data-play','hidden']});
+}
