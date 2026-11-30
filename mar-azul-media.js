@@ -184,7 +184,7 @@ if (amenitySummary) {
 <div class="stay-grid">
 <article><h3>Ambientes e móveis</h3><ul><li><strong>1 quarto</strong> com <strong>1 cama king</strong> e espaço para roupas e malas.</li><li><strong>1 sala integrada</strong> com <strong>1 sofá retrátil</strong> e <strong>1 cama compacta</strong>.</li><li><strong>1 cozinha integrada</strong> e direito a <strong>1 vaga rotativa</strong> por locação.</li></ul></article>
 <article><h3>Como funciona a locação</h3><ol><li>Consulte as datas e o valor no calendário.</li><li>Envie o período à anfitriã para confirmar a disponibilidade e as condições da estadia.</li><li>Quer conhecer o apartamento antes de reservar? Combine uma visita com a anfitriã.</li></ol><a href="/?reserva=1">Consultar datas</a></article>
-<article><h3>Durante a estadia</h3><ul><li>Até <strong>4 hóspedes</strong> e estadia mínima de <strong>2 noites</strong>.</li><li>Os livros e algumas peças de decoração ficam no apartamento.</li><li>O relógio antigo fica no local e deve permanecer desligado.</li></ul></article>
+<article><h3>Durante a estadia</h3><ul><li>Até <strong>4 hóspedes</strong> e estadia a partir de <strong>1 noite</strong>.</li><li>Os livros e algumas peças de decoração ficam no apartamento.</li><li>O relógio antigo fica no local e deve permanecer desligado.</li></ul></article>
 </div></section>`);
 }
 
