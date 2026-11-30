@@ -290,6 +290,13 @@ if (oldHighlights || coverFacts) {
     route.setAttribute('stroke',night>.48?'#efd48f':'#53636b');
     actor.setAttribute('stroke',night>.48?'#ffe39a':'#614008');
     pick('.seven-progress i').style.width=(100*elapsed/(3*duration))+'%';
+    end.style.color=night>.48?'#fff':'#263a43';
+    const minutes=end.querySelector('.seven-minutes');
+    if(minutes){
+      const progress=reduced.matches?1:Math.min(1,phase*6);
+      minutes.setAttribute('opacity',String(.15+.85*progress));
+      minutes.setAttribute('transform','translate(0 '+(7*(1-progress))+')');
+    }
     end.querySelectorAll('line').forEach((spoke,i)=>{spoke.style.stroke=index===0&&night>.36?'hsl('+((i*30+phase*470)%360)+' 100% 67%)':'';});
   }
   function show(next){
@@ -303,6 +310,8 @@ if (oldHighlights || coverFacts) {
     link.textContent=linkText;link.href=href;
     pick('.seven-count').textContent=(index+1)+' / '+points.length;
     end.innerHTML=kind==='wheel'?'<path d="M0 0l-11 23h22ZM-14 23h28"/><circle cx="0" cy="-5" r="19"/>'+spokes:'<path d="'+details[kind]+'"/>';
+    if(kind==='store') end.insertAdjacentHTML('beforeend','<text x="0" y="-20" fill="currentColor" stroke="none" text-anchor="middle" font-family="system-ui" font-size="9" font-weight="750">MARKET</text>');
+    if(kind==='beach') end.insertAdjacentHTML('beforeend','<text class="seven-minutes" x="-141" y="-29" fill="currentColor" stroke="none" text-anchor="middle" font-family="system-ui" font-size="15" font-weight="750">2 minutos</text>');
     draw();
   }
   function tick(now){
