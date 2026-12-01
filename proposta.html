@@ -38,6 +38,62 @@
 .dates-dock{display:inline-flex;flex:none}
 #nav-dates.is-floating{position:fixed;z-index:35;top:max(12px,env(safe-area-inset-top));right:var(--dates-right,12px);box-shadow:0 6px 20px #0004}
 </style>
+<style>
+/* Molduras de fotografia instantânea nas duas galerias de imagem. */
+#barra-norte .cards, #apartamento .photos {
+  gap: clamp(12px, 1.7vw, 26px);
+  align-items: stretch;
+}
+#barra-norte .cards > .card, #apartamento .photos > .tile {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(6px, .95vw, 14px);
+  border: 1px solid #e8e2d8;
+  border-radius: 4px;
+  background: #fffdf8;
+  color: #28211b;
+  box-shadow: 0 5px 14px #0003;
+  cursor: zoom-in;
+  transition: transform .22s ease, box-shadow .22s ease;
+}
+#barra-norte .cards > .card img, #apartamento .photos > .tile img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 1px;
+}
+#barra-norte .cards > .card span, #apartamento .photos > .tile span {
+  display: grid;
+  flex: 1;
+  align-items: center;
+  min-height: clamp(42px, 5vw, 62px);
+  margin: 0;
+  padding: .4rem .16rem .1rem;
+  background: transparent;
+  color: #28211b !important;
+  text-align: center;
+  font: italic 600 clamp(.88rem, 1.8vw, 1.2rem)/1.2 Georgia, serif;
+}
+:is(#barra-norte .card, #apartamento .tile):focus-visible {
+  outline: 3px solid #be9c61;
+  outline-offset: 4px;
+}
+@media (max-width: 730px) {
+  #barra-norte .cards > .card:last-child img, #apartamento .photos > .tile:first-child img {
+    aspect-ratio: 16 / 10;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(#barra-norte .card, #apartamento .tile):hover {
+    transform: translateY(-4px) rotate(-.6deg);
+    box-shadow: 0 10px 20px #0004;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(#barra-norte .card, #apartamento .tile) {transition: none}
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
