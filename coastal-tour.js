@@ -8,13 +8,19 @@ for (const tour of document.querySelectorAll('[data-coastal-tour]')) {
     index = next;
     slides.forEach((slide,i) => {slide.hidden = i !== next;});
     buttons.forEach((button,i) => button.setAttribute('aria-pressed', String(i === next)));
+    const description = tour.querySelector('.walk-time small');
+    if (description) description.textContent = next < 2
+      ? 'Mar Azul até a Praia Central · tempo estimado'
+      : 'Mar Azul até a roda-gigante · tempo estimado';
   }
   function schedule() {
     clearTimeout(timer);
     toggle.textContent = playing ? 'Pausar passeio' : 'Reproduzir passeio';
     tour.classList.toggle('route-motion',playing && visible);
-    const route = tour.querySelector('svg');
-    if (playing && visible) route.unpauseAnimations?.(); else route.pauseAnimations?.();
+    for (const route of tour.querySelectorAll('svg.walking-route')) {
+      if (playing && visible && !route.closest('[hidden]')) route.unpauseAnimations?.();
+      else { route.pauseAnimations?.(); }
+    }
     if (playing && visible) timer = setTimeout(() => {show((index+1)%slides.length);schedule();},index%2===0?6500:3600);
   }
   buttons.forEach((button,i) => button.onclick=()=>{playing=false;show(i);schedule();});
@@ -59,35 +65,3 @@ for (const gallery of document.querySelectorAll('mar-azul-photos')) {
   });
 }
 
-for (const frame of document.querySelectorAll('[data-coastal-tour] iframe')) {
-  const map = new URL(frame.src);
-  map.searchParams.set('q', 'Condomínio Edifício Mar Azul, Rua Miguel Matte, 130, Balneário Camboriú, SC');
-  map.searchParams.set('z', '16');
-  frame.src = map.href;
-}
-
-for (const frame of document.querySelectorAll('[data-coastal-tour] iframe')) {
-  const slide = frame.closest('figure');
-  const route = slide.querySelector('.walking-route');
-  slide.querySelector('.route-key')?.remove();
-  if (!route) continue;
-  const points = 'M-42 -66 L-19 -59 L5 -48 Q24 -39 25 -22 L27 -7 Q38 2 48 4 L77 9';
-  route.querySelector('path').setAttribute('d', points);
-  route.querySelector('animateMotion').setAttribute('path', points);
-  route.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;padding:0;pointer-events:none;filter:drop-shadow(0 1px 3px black)';
-  route.setAttribute('preserveAspectRatio','xMidYMid meet');
-  frame.inert = true;
-  const title = slide.closest('[data-coastal-tour]').querySelector('.walk-time');
-  title.querySelector('strong').textContent = '2 minutos a pé';
-  title.querySelector('small').textContent = 'Mar Azul até a roda-gigante · tempo estimado';
-  const place = document.createElementNS('http://www.w3.org/2000/svg','circle');
-  place.setAttribute('cx','77');
-  place.setAttribute('cy','9');
-  place.setAttribute('r','5');
-  place.setAttribute('fill','#ffe6a8');
-  route.append(place);
-  new ResizeObserver(() => {
-    const {width,height} = frame.getBoundingClientRect();
-    if(width && height) route.setAttribute('viewBox',[-width/2,-height/2,width,height].join(' '));
-  }).observe(frame);
-}
