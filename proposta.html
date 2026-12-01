@@ -34,10 +34,14 @@
 @media(max-width:730px){.litoral .hero{grid-template-columns:1fr}.litoral .hero h1{font-size:clamp(2.65rem,11vw,4.4rem)}.litoral .media-hero>img{height:clamp(265px,48svh,420px)}.litoral .proposta-topo .media-hero mar-azul-photos{color:#fff!important;padding:.6rem}.litoral .proposta-topo{background-position:center!important}}
 </style>
 <style>html.litoral .hero h1#hero-title{max-width:19ch;font-size:clamp(2.25rem,4.5vw,4.5rem);text-wrap:balance}.hero-capacity{margin:.7rem 0 1rem;font-weight:650}@media(max-width:730px){html.litoral .hero h1#hero-title{font-size:clamp(2.15rem,8vw,3.15rem)}}</style>
+<style>
+.dates-dock{display:inline-flex;flex:none}
+#nav-dates.is-floating{position:fixed;z-index:35;top:max(12px,env(safe-area-inset-top));right:var(--dates-right,12px);box-shadow:0 6px 20px #0004}
+</style>
 </head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
-<header class="top wrap"><a class="brand" href="#conteudo">Mar Azul</a><nav class="nav" aria-label="Menu"><a class="jump" href="#apartamento">Apartamento</a><a class="jump" href="#barra-norte">Barra Norte</a><a class="cta secondary" href="/?reserva=1">Consultar datas <span aria-hidden="true">↗</span></a></nav></header>
+<header class="top wrap"><a class="brand" href="#conteudo">Mar Azul</a><nav class="nav" aria-label="Menu"><a class="jump" href="#apartamento">Apartamento</a><a class="jump" href="#barra-norte">Barra Norte</a><span class="dates-dock"><a class="cta secondary" id="nav-dates" href="/?reserva=1">Consultar datas <span aria-hidden="true">↗</span></a></span></nav></header>
 <main id="conteudo">
 <section class="hero wrap" aria-labelledby="hero-title"><div><p class="place">Barra Norte · Balneário Camboriú</p><h1 id="hero-title">Uma janela para a Barra Norte</h1><p class="desc">Apartamento por temporada a poucos minutos a pé da Praia Central e perto da roda-gigante.</p><p class="hero-capacity">Até 4 hóspedes · 1 vaga rotativa</p><div class="actions"><a class="cta" href="/?reserva=1">Consultar datas <span aria-hidden="true">↗</span></a><a class="cta secondary" href="#apartamento">Ver o apartamento</a></div></div><figure><img src="/media/quartoPhoto.webp" alt="Janela do quarto do Mar Azul voltada para a Barra Norte" fetchpriority="high"><figcaption>Janela do quarto</figcaption></figure></section>
 <ul class="facts wrap" aria-label="Comodidades"><li><strong>Até 4 hóspedes</strong></li><li><strong>Cama king</strong></li><li><strong>1 vaga rotativa</strong></li></ul>
@@ -69,6 +73,51 @@ for (const button of document.querySelectorAll('[data-gallery]')) {
 }
 document.querySelector('#close-photo').onclick = () => viewer.close();
 viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
+</script>
+<script>
+(() => {
+  const button = document.getElementById('nav-dates');
+  const slot = button.parentElement;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let scheduled = false;
+  let animation;
+  function update() {
+    scheduled = false;
+    const before = button.getBoundingClientRect();
+    const anchor = slot.getBoundingClientRect();
+    const floating = button.classList.contains('is-floating');
+    const shouldFloat = anchor.top < 12;
+    if (shouldFloat) {
+      slot.style.width = before.width + 'px';
+      slot.style.height = before.height + 'px';
+      button.style.setProperty('--dates-right', Math.max(12, innerWidth - anchor.right) + 'px');
+    }
+    if (floating === shouldFloat) return;
+    animation?.cancel();
+    button.classList.toggle('is-floating', shouldFloat);
+    if (!shouldFloat) {
+      slot.style.removeProperty('width');
+      slot.style.removeProperty('height');
+    }
+    if (motion.matches || !button.animate) return;
+    const after = button.getBoundingClientRect();
+    const dx = Math.max(-24, Math.min(24, before.left - after.left));
+    const dy = Math.max(-18, Math.min(18, before.top - after.top));
+    animation = button.animate([
+      {transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + (shouldFloat ? '.97' : '1.02') + ')'},
+      {transform: 'translate(0,0) scale(1)'}
+    ], {duration:220,easing:'cubic-bezier(.2,.75,.25,1)'});
+  }
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(update);
+  }
+  addEventListener('scroll', schedule, {passive:true});
+  addEventListener('resize', schedule, {passive:true});
+  addEventListener('pageshow', schedule);
+  update();
+})();
 </script>
 </body>
 </html>
