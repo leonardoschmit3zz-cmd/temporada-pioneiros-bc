@@ -13,6 +13,7 @@ const page = source.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/s
   return '<script type="application/ld+json">' + JSON.stringify(apartment).replaceAll('<', '\\u003c') + '</script>';
 });
 const seo = [
+  '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
   `<link rel="canonical" href="${escape(canonical)}">`,
   '<meta property="og:type" content="website">',
   '<meta property="og:locale" content="pt_BR">',
@@ -116,6 +117,7 @@ for (const [index, name] of ['atlantica', 'deck', 'roda', 'reveillon'].entries()
   await writeFile('dist/media/proposta-' + name + '.webp', Buffer.from(shots[index][1], 'base64'));
 }
 await writeFile('dist/index.html', home.replace('</title>', '</title>\n' + seo));
+await writeFile('dist/favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" rx="20" fill="#153440"/><path d="M23 57V25l25 23 25-23v32" fill="none" stroke="#fff6e4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 73c9-8 17-8 26 0s17 8 26 0" fill="none" stroke="#6bd7ee" stroke-width="7" stroke-linecap="round"/></svg>');
 await writeFile('dist/robots.txt', 'User-agent: *\nAllow: /\nSitemap: ' + new URL('sitemap.xml', canonical).href + '\n');
 await writeFile('dist/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' + escape(canonical) + '</loc></url></urlset>\n');
 
