@@ -153,15 +153,15 @@ if (bookingPage && document.documentElement.classList.contains('booking-minimal'
 }
 const mapStyle = document.createElement('style');
 mapStyle.textContent = `
-  .coast-stage .map-booking{position:absolute;top:12px;right:12px;z-index:2;display:flex;align-items:center;gap:.45rem;padding:.55rem .7rem;background:#9c2357;color:#fff!important;border:1px solid #fff;border-radius:14px;text-decoration:none;box-shadow:0 3px 12px #0003;animation:mar-azul-pin-in .4s ease-out both}
-  .map-booking svg{flex:none}.map-booking span,.map-booking small{display:block;color:inherit}.map-booking small{font-size:.72rem}
+  .coast-stage .map-booking{position:absolute;top:26%;left:45%;right:auto;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:.35rem;padding:.42rem .55rem;background:#9c2357;color:#fff!important;border:1px solid #fff;border-radius:14px;text-decoration:none;box-shadow:0 3px 12px #0003;animation:mar-azul-pin-in .4s ease-out both}
+  .map-booking::after{content:'';position:absolute;left:calc(50% - 5px);bottom:-6px;width:10px;height:10px;background:inherit;border:solid #fff;border-width:0 1px 1px 0;transform:rotate(45deg)}.map-booking svg{flex:none}.map-booking span,.map-booking small{display:block;color:inherit}.map-booking small{font-size:.72rem}
   .map-booking:hover,.map-booking:focus-visible{background:#7c1944}
-  @keyframes mar-azul-pin-in{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes mar-azul-pin-in{from{opacity:0;transform:translate(-50%,-7px)}to{opacity:1;transform:translate(-50%,0)}}
   @media(prefers-reduced-motion:reduce){.coast-stage .map-booking{animation:none}}
   .coast-stage .route-schematic{position:relative;min-height:50px;background:#131d32;color:#fff}
   .coast-stage .route-schematic .walking-route{inset:0;width:100%;height:50px}
   .coast-stage .route-schematic a{position:relative;display:block;padding:49px .65rem .55rem;color:#fff;font-size:.82rem}
-  #anfitria iframe{overflow:hidden}
+  .route-schematic .route-stops{display:flex;justify-content:space-between;gap:.5rem;padding:.5rem .65rem 0;font-size:.72rem;font-weight:700}.route-schematic .walking-route{position:static;display:block}.coast-stage .route-schematic a{padding:.15rem .65rem .55rem}
 `;
 document.head.append(mapStyle);
 
@@ -193,7 +193,14 @@ for (const frame of document.querySelectorAll('.coast-stage iframe, iframe#mapFr
   const schematic = document.createElement('div');
   schematic.className = 'route-schematic';
   route.before(schematic);
-  schematic.append(route);
+  const stops = document.createElement('div');
+  stops.className = 'route-stops';
+  const start = document.createElement('span');
+  const finish = document.createElement('span');
+  start.textContent = '📍 Mar Azul';
+  finish.textContent = wheel ? 'Roda-gigante' : 'Praia Central';
+  stops.append(start, finish);
+  schematic.append(stops, route);
   const directions = new URL('https://www.google.com/maps/dir/');
   directions.search = new URLSearchParams({api:'1',origin:'Rua Miguel Matte 130, Balneário Camboriú',destination:target,travelmode:'walking'});
   const link = document.createElement('a');
@@ -204,7 +211,7 @@ for (const frame of document.querySelectorAll('.coast-stage iframe, iframe#mapFr
   schematic.append(link);
 }
 
-for (const frame of document.querySelectorAll('#anfitria iframe')) frame.setAttribute('scrolling','no');
+
 
 const openInstagram = document.querySelector('[data-instagram]');
 if (openInstagram) openInstagram.onclick = () => {
