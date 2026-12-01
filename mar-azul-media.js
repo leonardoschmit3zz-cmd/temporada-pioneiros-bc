@@ -151,67 +151,111 @@ if (bookingPage && document.documentElement.classList.contains('booking-minimal'
   function keepOpenIfClosed(){if(!dates.open)keepOpen();}
   bookingPage.hidden = false;
 }
-const mapStyle = document.createElement('style');
-mapStyle.textContent = `
-  .coast-stage .map-booking{position:absolute;top:26%;left:45%;right:auto;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:.35rem;padding:.42rem .55rem;background:#9c2357;color:#fff!important;border:1px solid #fff;border-radius:14px;text-decoration:none;box-shadow:0 3px 12px #0003;animation:mar-azul-pin-in .4s ease-out both}
-  .map-booking::after{content:'';position:absolute;left:calc(50% - 5px);bottom:-6px;width:10px;height:10px;background:inherit;border:solid #fff;border-width:0 1px 1px 0;transform:rotate(45deg)}.map-booking svg{flex:none}.map-booking span,.map-booking small{display:block;color:inherit}.map-booking small{font-size:.72rem}
-  .map-booking:hover,.map-booking:focus-visible{background:#7c1944}
-  @keyframes mar-azul-pin-in{from{opacity:0;transform:translate(-50%,-7px)}to{opacity:1;transform:translate(-50%,0)}}
-  @media(prefers-reduced-motion:reduce){.coast-stage .map-booking{animation:none}}
-  .coast-stage .route-schematic{position:relative;min-height:50px;background:#131d32;color:#fff}
-  .coast-stage .route-schematic .walking-route{inset:0;width:100%;height:50px}
-  .coast-stage .route-schematic a{position:relative;display:block;padding:49px .65rem .55rem;color:#fff;font-size:.82rem}
-  .route-schematic .route-stops{display:flex;justify-content:space-between;gap:.5rem;padding:.5rem .65rem 0;font-size:.72rem;font-weight:700}.route-schematic .walking-route{position:static;display:block}.coast-stage .route-schematic a{padding:.15rem .65rem .55rem}
+const studioStyle = document.createElement('style');
+studioStyle.textContent = `
+  .coast-stage .site-plan{color:#fbf8ed;background:#151c23}
+  .site-plan .site-plan-shot{position:relative;overflow:hidden;aspect-ratio:16/9;min-height:150px;isolation:isolate}
+  .site-plan .site-plan-shot img{width:100%;height:100%;object-fit:cover;object-position:center 57%}
+  .site-plan .site-plan-shot::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#100d09da,transparent 74%);pointer-events:none}
+  .site-plan .site-plan-shot h3{position:absolute;z-index:1;bottom:0;left:0;margin:0;padding:clamp(12px,3vw,24px);color:#fff!important;font-size:clamp(1.35rem,3.8vw,2.15rem)}
+  .site-plan .plan-drawing{padding:.8rem clamp(10px,2vw,18px);background-color:#18232b;background-image:linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px);background-size:20px 20px}
+  .site-plan .plan-stops{display:flex;justify-content:space-between;gap:.55rem;font:650 .78rem/1.25 system-ui;color:#fcf6e8}
+  .site-plan .plan-drawing .walking-route{position:static;display:block;width:100%;height:56px;filter:none}
+  .site-plan .plan-drawing .walking-route path{filter:none}
+  .site-plan .plan-actions{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.65rem clamp(10px,2vw,18px);background:#fffdf7}
+  .local-panel .site-plan .plan-actions a{font:650 .82rem/1.25 system-ui;color:#201c16!important}
+  .local-panel .site-plan .plan-actions .plan-price{padding:.5rem .65rem;background:#24211d;color:#fff!important;border-radius:6px;text-decoration:none}
+  .site-plan .plan-price:focus-visible{outline:2px solid #9c6f38;outline-offset:2px}
+  @media(prefers-reduced-motion:no-preference){.site-plan:not([hidden]) .site-plan-shot img{animation:plan-camera 5.5s ease-out both}@keyframes plan-camera{from{transform:scale(1.075)}to{transform:scale(1)}}}
 `;
-document.head.append(mapStyle);
+document.head.append(studioStyle);
 
-for (const frame of document.querySelectorAll('.coast-stage iframe, iframe#mapFrame')) {
-  const attribute = frame.hasAttribute('src') ? 'src' : 'data-src';
-  const source = frame.getAttribute(attribute);
-  if (!source) continue;
-  const map = new URL(source, location.href);
-  if (!['www.google.com','maps.google.com'].includes(map.hostname)) continue;
-  map.searchParams.delete('t');
-  if (!map.searchParams.has('q')) map.searchParams.set('q', 'Edifício Mar Azul, Rua Miguel Matte 130, Balneário Camboriú');
-  frame.title = 'Mapa de ruas do Edifício Mar Azul e da Barra Norte';
-  frame.setAttribute(attribute, map.href);
-  const slide = frame.closest('.coast-stage figure');
-  if (!slide) continue;
-  const badge = document.createElement('a');
-  badge.className = 'map-booking';
-  badge.href = '/?reserva=1';
-  badge.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="m2 11 10-8 10 8h-3v9h-5v-6h-4v6H5v-9z"/></svg><span><strong>A partir de R$ 750</strong><small>Ainda disponível · confira as datas</small></span>';
-  frame.after(badge);
+const routePlans = {
+  praia: {
+    title: 'Praia Central',
+    image: '/media/deck-prainha-16x9.webp',
+    alt: 'Orla da Barra Norte vista do deck do Pontal Norte',
+    destination: 'Praia Central, Pontal Norte, Balneário Camboriú',
+    path: 'M16 45 H98 Q112 45 124 32 T155 25 H214 Q234 25 246 37 T294 42 H344'
+  },
+  roda: {
+    title: 'Roda-gigante',
+    image: '/media/rua-roda-gigante.webp',
+    alt: 'Roda-gigante da Barra Norte vista da rua',
+    destination: 'FG Big Wheel, Balneário Camboriú',
+    path: 'M16 45 H91 Q108 45 120 32 T154 24 H239 Q257 24 271 37 T312 42 H344'
+  }
+};
 
+for (const slide of document.querySelectorAll('.coast-stage figure')) {
+  const frame = slide.querySelector('iframe');
   const route = slide.querySelector('.walking-route');
-  if (!route) continue;
+  if (!frame || !route) continue;
   const wheel = !!route.querySelector('#roda-rota');
-  const target = wheel ? 'FG Big Wheel, Balneário Camboriú' : 'Praia Central, Pontal Norte, Balneário Camboriú';
-  const path = wheel ? 'M35 54 H285 Q345 54 397 33 H657 Q758 33 845 54' : 'M35 54 H211 Q311 54 355 31 H609 Q736 31 845 59';
-  route.querySelector('path')?.setAttribute('d', path);
-  route.querySelector('animateMotion')?.setAttribute('path', path);
-  const schematic = document.createElement('div');
-  schematic.className = 'route-schematic';
-  route.before(schematic);
+  const plan = wheel ? routePlans.roda : routePlans.praia;
+  const tour = slide.closest('[data-coastal-tour]');
+  const tab = tour?.querySelectorAll('[data-tour-index]')[wheel ? 2 : 0];
+  if (tab) tab.textContent = wheel ? 'Rota da roda-gigante' : 'Rota da praia';
+
+  const photo = document.createElement('div');
+  photo.className = 'site-plan-shot';
+  const image = document.createElement('img');
+  image.src = plan.image;
+  image.alt = plan.alt;
+  image.loading = 'lazy';
+  const title = document.createElement('h3');
+  title.textContent = plan.title;
+  photo.append(image,title);
+
+  const drawing = document.createElement('div');
+  drawing.className = 'plan-drawing';
   const stops = document.createElement('div');
-  stops.className = 'route-stops';
-  const start = document.createElement('span');
-  const finish = document.createElement('span');
-  start.textContent = '📍 Mar Azul';
-  finish.textContent = wheel ? 'Roda-gigante' : 'Praia Central';
-  stops.append(start, finish);
-  schematic.append(stops, route);
+  stops.className = 'plan-stops';
+  const origin = document.createElement('span');
+  const arrival = document.createElement('span');
+  origin.textContent = 'Mar Azul · nº 130';
+  arrival.textContent = plan.title;
+  stops.append(origin,arrival);
+  route.setAttribute('viewBox','0 0 360 64');
+  route.setAttribute('preserveAspectRatio','none');
+  const line = route.querySelector('path');
+  line.setAttribute('d',plan.path);
+  line.setAttribute('stroke-dasharray','2 5');
+  line.setAttribute('stroke-width','2');
+  route.querySelector('animateMotion')?.setAttribute('path',plan.path);
+  const traveler = route.querySelector('circle');
+  if (traveler) {
+    traveler.setAttribute('r','4');
+    traveler.setAttribute('stroke-width','1.4');
+  }
+  for (const [x,y] of [[16,45],[344,42]]) {
+    const point = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    point.setAttribute('cx',x);
+    point.setAttribute('cy',y);
+    point.setAttribute('r','4');
+    point.setAttribute('fill','#fff0b9');
+    route.append(point);
+  }
+  drawing.append(stops, route);
+
   const directions = new URL('https://www.google.com/maps/dir/');
-  directions.search = new URLSearchParams({api:'1',origin:'Rua Miguel Matte 130, Balneário Camboriú',destination:target,travelmode:'walking'});
+  directions.search = new URLSearchParams({api:'1',origin:'Rua Miguel Matte 130, Balneário Camboriú',destination:plan.destination,travelmode:'walking'});
+  const actions = document.createElement('div');
+  actions.className = 'plan-actions';
   const link = document.createElement('a');
   link.href = directions.href;
   link.target = '_blank';
   link.rel = 'noopener';
-  link.textContent = 'Trajeto ilustrado · Abrir rota a pé ↗';
-  schematic.append(link);
+  link.textContent = 'Abrir rota a pé ↗';
+  const price = document.createElement('a');
+  price.className = 'plan-price';
+  price.href = '/?reserva=1';
+  price.textContent = 'A partir de R$ 750';
+  price.setAttribute('aria-label','Consultar datas · a partir de R$ 750');
+  actions.append(link,price);
+  slide.classList.add('site-plan');
+  slide.replaceChildren(photo,drawing,actions);
 }
-
-
 
 const openInstagram = document.querySelector('[data-instagram]');
 if (openInstagram) openInstagram.onclick = () => {
