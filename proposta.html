@@ -88,8 +88,8 @@ viewer.addEventListener('click', event => { if (event.target === viewer) viewer.
     const floating = button.classList.contains('is-floating');
     const shouldFloat = anchor.top < 12;
     if (shouldFloat) {
-      slot.style.width = before.width + 'px';
-      slot.style.height = before.height + 'px';
+      slot.style.width = button.offsetWidth + 'px';
+      slot.style.height = button.offsetHeight + 'px';
       button.style.setProperty('--dates-right', Math.max(12, innerWidth - anchor.right) + 'px');
     }
     if (floating === shouldFloat) return;
