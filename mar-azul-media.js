@@ -151,6 +151,61 @@ if (bookingPage && document.documentElement.classList.contains('booking-minimal'
   function keepOpenIfClosed(){if(!dates.open)keepOpen();}
   bookingPage.hidden = false;
 }
+const mapStyle = document.createElement('style');
+mapStyle.textContent = `
+  .coast-stage .map-booking{position:absolute;top:12px;right:12px;z-index:2;display:flex;align-items:center;gap:.45rem;padding:.55rem .7rem;background:#9c2357;color:#fff!important;border:1px solid #fff;border-radius:14px;text-decoration:none;box-shadow:0 3px 12px #0003;animation:mar-azul-pin-in .4s ease-out both}
+  .map-booking svg{flex:none}.map-booking span,.map-booking small{display:block;color:inherit}.map-booking small{font-size:.72rem}
+  .map-booking:hover,.map-booking:focus-visible{background:#7c1944}
+  @keyframes mar-azul-pin-in{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+  @media(prefers-reduced-motion:reduce){.coast-stage .map-booking{animation:none}}
+  .coast-stage .route-schematic{position:relative;min-height:50px;background:#131d32;color:#fff}
+  .coast-stage .route-schematic .walking-route{inset:0;width:100%;height:50px}
+  .coast-stage .route-schematic a{position:relative;display:block;padding:49px .65rem .55rem;color:#fff;font-size:.82rem}
+  #anfitria iframe{overflow:hidden}
+`;
+document.head.append(mapStyle);
+
+for (const frame of document.querySelectorAll('.coast-stage iframe, iframe#mapFrame')) {
+  const attribute = frame.hasAttribute('src') ? 'src' : 'data-src';
+  const source = frame.getAttribute(attribute);
+  if (!source) continue;
+  const map = new URL(source, location.href);
+  if (!['www.google.com','maps.google.com'].includes(map.hostname)) continue;
+  map.searchParams.delete('t');
+  if (!map.searchParams.has('q')) map.searchParams.set('q', 'Edifício Mar Azul, Rua Miguel Matte 130, Balneário Camboriú');
+  frame.title = 'Mapa de ruas do Edifício Mar Azul e da Barra Norte';
+  frame.setAttribute(attribute, map.href);
+  const slide = frame.closest('.coast-stage figure');
+  if (!slide) continue;
+  const badge = document.createElement('a');
+  badge.className = 'map-booking';
+  badge.href = '/?reserva=1';
+  badge.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="m2 11 10-8 10 8h-3v9h-5v-6h-4v6H5v-9z"/></svg><span><strong>A partir de R$ 750</strong><small>Ainda disponível · confira as datas</small></span>';
+  frame.after(badge);
+
+  const route = slide.querySelector('.walking-route');
+  if (!route) continue;
+  const wheel = !!route.querySelector('#roda-rota');
+  const target = wheel ? 'FG Big Wheel, Balneário Camboriú' : 'Praia Central, Pontal Norte, Balneário Camboriú';
+  const path = wheel ? 'M35 54 H285 Q345 54 397 33 H657 Q758 33 845 54' : 'M35 54 H211 Q311 54 355 31 H609 Q736 31 845 59';
+  route.querySelector('path')?.setAttribute('d', path);
+  route.querySelector('animateMotion')?.setAttribute('path', path);
+  const schematic = document.createElement('div');
+  schematic.className = 'route-schematic';
+  route.before(schematic);
+  schematic.append(route);
+  const directions = new URL('https://www.google.com/maps/dir/');
+  directions.search = new URLSearchParams({api:'1',origin:'Rua Miguel Matte 130, Balneário Camboriú',destination:target,travelmode:'walking'});
+  const link = document.createElement('a');
+  link.href = directions.href;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = 'Trajeto ilustrado · Abrir rota a pé ↗';
+  schematic.append(link);
+}
+
+for (const frame of document.querySelectorAll('#anfitria iframe')) frame.setAttribute('scrolling','no');
+
 const openInstagram = document.querySelector('[data-instagram]');
 if (openInstagram) openInstagram.onclick = () => {
   const target = document.querySelector('#instagram-feed');
@@ -282,7 +337,7 @@ if (oldHighlights || coverFacts) {
   if (oldHighlights?.dataset.play === 'on') oldPause?.click();
   const points = [
     ['Barra Norte','Roda-gigante','A FG Big Wheel fica na Estrada da Rainha, perto do Pontal Norte.','Ver no mapa','https://www.google.com/maps/search/?api=1&query=FG+Big+Wheel+Balneario+Camboriu','wheel'],
-    ['Orla','Praia Central','Do Mar Azul à Praia Central · 2 a 5 minutos a pé, tempo estimado.','Ver localização','/proposta.html?estilo=litoral#local','beach'],
+    ['Orla','Praia Central','Do Mar Azul à Praia Central · cerca de 2 minutos a pé.','Ver localização','/proposta.html?estilo=litoral#local','beach'],
     ['Comércio','Mercados e cafés','Mercados, padarias e cafés no entorno da Rua Miguel Matte.','Ver comércio no mapa','https://www.google.com/maps/search/?api=1&query=mercados+Rua+Miguel+Matte+130+Balneario+Camboriu','store'],
     ['Passeios','Deck e Prainha','O deck costeiro do Pontal Norte dá acesso à Praia do Canto.','Ver o passeio','/proposta.html?estilo=litoral#local','deck'],
     ['Mar Azul','Uma vaga rotativa','Uma vaga de garagem por estadia, com acesso pela Rua Miguel Matte.','Ver fotos do apartamento','/proposta.html?estilo=litoral#apartamento','car'],
@@ -360,7 +415,7 @@ if (oldHighlights || coverFacts) {
     pick('.seven-count').textContent=(index+1)+' / '+points.length;
     end.innerHTML=kind==='wheel'?'<path d="M0 0l-11 23h22ZM-14 23h28"/><circle cx="0" cy="-5" r="19"/>'+spokes:'<path d="'+details[kind]+'"/>';
     if(kind==='store') end.insertAdjacentHTML('beforeend','<text x="0" y="-20" fill="currentColor" stroke="none" text-anchor="middle" font-family="system-ui" font-size="9" font-weight="750">MARKET</text>');
-    if(kind==='beach') end.insertAdjacentHTML('beforeend','<text class="seven-minutes" x="-141" y="-29" fill="currentColor" stroke="none" text-anchor="middle" font-family="system-ui" font-size="15" font-weight="750">2 minutos</text>');
+    end.insertAdjacentHTML('beforeend','<text class="seven-minutes" x="-141" y="-29" fill="currentColor" stroke="none" text-anchor="middle" font-family="system-ui" font-size="15" font-weight="750">2 minutos</text>');
     draw();
   }
   function tick(now){
