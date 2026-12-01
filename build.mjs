@@ -118,6 +118,7 @@ for (const [index, name] of ['atlantica', 'deck', 'roda', 'reveillon'].entries()
 }
 await writeFile('dist/index.html', home.replace('</title>', '</title>\n' + seo));
 await writeFile('dist/favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" rx="20" fill="#153440"/><path d="M23 57V25l25 23 25-23v32" fill="none" stroke="#fff6e4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 73c9-8 17-8 26 0s17 8 26 0" fill="none" stroke="#6bd7ee" stroke-width="7" stroke-linecap="round"/></svg>');
+await writeFile('dist/google8958d36c42fdb15b.html', Buffer.from('Z29vZ2xlLXNpdGUtdmVyaWZpY2F0aW9uOiBnb29nbGU4OTU4ZDM2YzQyZmRiMTViLmh0bWw=', 'base64'));
 await writeFile('dist/robots.txt', 'User-agent: *\nAllow: /\nSitemap: ' + new URL('sitemap.xml', canonical).href + '\n');
 await writeFile('dist/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' + escape(canonical) + '</loc></url></urlset>\n');
 
