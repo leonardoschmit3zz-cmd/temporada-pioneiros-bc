@@ -137,7 +137,7 @@ for (const gallery of document.querySelectorAll('mar-azul-photos')) {
           mainPhoto.decode().then(() => {
             if (mainPhoto.src !== selected) return;
             mainPhoto.animate?.(
-              [{filter:'grayscale(.7)',opacity:.74},{filter:'grayscale(0)',opacity:1}],
+              [{opacity:.74},{opacity:1}],
               {duration:460,easing:'ease-out'}
             );
           }).catch(() => {});
@@ -153,7 +153,7 @@ if (bookingPage && document.documentElement.classList.contains('booking-minimal'
   const dates = document.getElementById('dates');
   const calendarSlot = bookingPage.querySelector('.calendar-slot');
   const backToApartment = bookingPage.querySelector('.return');
-  backToApartment.href = '/proposta.html?estilo=litoral';
+  if (window.parent !== window) backToApartment.hidden = true;
   calendarSlot.append(backToApartment, dates);
   dates.setAttribute('open','');
   const keepOpen = () => dates.setAttribute('open','');
@@ -241,7 +241,7 @@ for (const tour of document.querySelectorAll('[data-coastal-tour]')) {
   mapFrame.title = 'Mapa da Rua Miguel Matte, 130, Edifício Mar Azul';
   const marker = document.createElement('a');
   marker.className = 'rent-marker';
-  marker.href = '/?reserva=1';
+  marker.href = '/agenda.html';
   marker.setAttribute('aria-label','FOR RENT · Consultar datas no Mar Azul');
   marker.innerHTML = '<span class="rent-house"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="m2 11 10-8 10 8h-3v9h-5v-6h-4v6H5v-9z"/></svg></span><span><strong>FOR RENT</strong><small>Consultar datas</small></span>';
   shot.append(mapFrame,marker);
@@ -329,7 +329,7 @@ for (const slide of document.querySelectorAll('.coast-stage figure:not(.map-spot
   link.textContent = 'Abrir rota a pé ↗';
   const price = document.createElement('a');
   price.className = 'plan-price';
-  price.href = '/?reserva=1';
+  price.href = '/agenda.html';
   price.textContent = 'A partir de R$ 750';
   price.setAttribute('aria-label','Consultar datas · a partir de R$ 750');
   actions.append(link,price);
@@ -418,14 +418,14 @@ if (amenitySummary) {
 <header><h2 id="stay-title">Conforto no Mar Azul</h2><p>Apartamento bem cuidado, com ambientes integrados e bastante espaço para guardar roupas e malas, pensado para uma estadia confortável de até quatro hóspedes.</p></header>
 <div class="stay-grid">
 <article><h3>Ambientes e móveis</h3><ul><li><strong>1 quarto</strong> com <strong>1 cama king</strong> e espaço para roupas e malas.</li><li><strong>1 sala integrada</strong> com <strong>1 sofá retrátil</strong> e <strong>1 cama compacta</strong>.</li><li><strong>1 cozinha integrada</strong> e direito a <strong>1 vaga rotativa</strong> por locação.</li></ul></article>
-<article><h3>Como funciona a locação</h3><ol><li>Consulte as datas e o valor no calendário.</li><li>Envie o período à anfitriã para confirmar a disponibilidade e as condições da estadia.</li><li>Quer conhecer o apartamento antes de reservar? Combine uma visita com a anfitriã.</li></ol><a href="/?reserva=1">Consultar datas</a></article>
+<article><h3>Como funciona a locação</h3><ol><li>Consulte as datas e o valor no calendário.</li><li>Envie o período à anfitriã para confirmar a disponibilidade e as condições da estadia.</li><li>Quer conhecer o apartamento antes de reservar? Combine uma visita com a anfitriã.</li></ol><a href="/agenda.html">Consultar datas</a></article>
 <article><h3>Durante a estadia</h3><ul><li>Até <strong>4 hóspedes</strong> e estadia a partir de <strong>1 noite</strong>.</li><li>Os livros e algumas peças de decoração ficam no apartamento.</li><li>O relógio antigo fica no local e deve permanecer desligado.</li></ul></article>
 </div></section>`);
 }
 
 if (document.documentElement.classList.contains('litoral')) {
   const palette = document.createElement('style');
-  palette.textContent = "html.litoral{--paper:#fff;--ink:#181818;--green:#161616;--muted:#565656}\nhtml.litoral body,html.litoral .top,html.litoral .local-panel{background:#fff;color:#171717}\nhtml.litoral .proposta-topo{position:relative;isolation:isolate;background:#151515!important}\nhtml.litoral .proposta-topo::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#000d,#0004),url('/media/deck-prainha-16x9.webp') 88% 58% / cover no-repeat;filter:grayscale(1);pointer-events:none}\nhtml.litoral .proposta-topo .hero h1,html.litoral .proposta-topo .hero .place,html.litoral .proposta-topo .hero p.desc,html.litoral .proposta-topo .hero figcaption{color:#fff!important}\nhtml.litoral .top .cta,html.litoral .proposta-topo .hero a.cta:not(.secondary),html.litoral .reserve .cta,html.litoral .proposta-topo .hero .cta.secondary{background:#171717!important;color:#fff!important;border-color:#888!important}\nhtml.litoral .proposta-topo .media-hero mar-azul-photos,html.litoral .area{background:#171717!important;color:#fff!important}\nhtml.litoral .facts{background:#efefef;color:#171717}\nhtml.litoral .facts li+li,html.litoral .stay-grid article{border-color:#d1d1d1}\nhtml.litoral .stay-grid article,html.litoral .host-contact{background:#fff;color:#171717}\nhtml.litoral .host-contact a{background:#171717;border-color:#171717}\n@media(max-width:730px){html.litoral .proposta-topo::before{background-image:linear-gradient(0deg,#000a,#0005),url('/media/deck-prainha-16x9.webp');background-position:91% 58%}}";
+  palette.textContent = "html.litoral{--paper:#fff;--ink:#181818;--green:#161616;--muted:#565656}\nhtml.litoral body,html.litoral .top,html.litoral .local-panel{background:#fff;color:#171717}\nhtml.litoral .proposta-topo{position:relative;isolation:isolate;background:#151515!important}\nhtml.litoral .proposta-topo::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#000d,#0004),url('/media/deck-prainha-16x9.webp') 88% 58% / cover no-repeat;pointer-events:none}\nhtml.litoral .proposta-topo .hero h1,html.litoral .proposta-topo .hero .place,html.litoral .proposta-topo .hero p.desc,html.litoral .proposta-topo .hero figcaption{color:#fff!important}\nhtml.litoral .top .cta,html.litoral .proposta-topo .hero a.cta:not(.secondary),html.litoral .reserve .cta,html.litoral .proposta-topo .hero .cta.secondary{background:#171717!important;color:#fff!important;border-color:#888!important}\nhtml.litoral .proposta-topo .media-hero mar-azul-photos,html.litoral .area{background:#171717!important;color:#fff!important}\nhtml.litoral .facts{background:#efefef;color:#171717}\nhtml.litoral .facts li+li,html.litoral .stay-grid article{border-color:#d1d1d1}\nhtml.litoral .stay-grid article,html.litoral .host-contact{background:#fff;color:#171717}\nhtml.litoral .host-contact a{background:#171717;border-color:#171717}\n@media(max-width:730px){html.litoral .proposta-topo::before{background-image:linear-gradient(0deg,#000a,#0005),url('/media/deck-prainha-16x9.webp');background-position:91% 58%}}";
   document.head.append(palette);
 }
 
@@ -468,12 +468,12 @@ if (oldHighlights || coverFacts) {
   if (oldHighlights?.dataset.play === 'on') oldPause?.click();
   const points = [
     ['Barra Norte','Roda-gigante','A FG Big Wheel fica na Estrada da Rainha, perto do Pontal Norte.','Ver no mapa','https://www.google.com/maps/search/?api=1&query=FG+Big+Wheel+Balneario+Camboriu','wheel'],
-    ['Orla','Praia Central','Do Mar Azul à Praia Central · cerca de 2 minutos a pé.','Ver localização','/proposta.html?estilo=litoral#local','beach'],
+    ['Orla','Praia Central','Do Mar Azul à Praia Central · cerca de 2 minutos a pé.','Ver localização','/#local','beach'],
     ['Comércio','Mercados e cafés','Mercados, padarias e cafés no entorno da Rua Miguel Matte.','Ver comércio no mapa','https://www.google.com/maps/search/?api=1&query=mercados+Rua+Miguel+Matte+130+Balneario+Camboriu','store'],
-    ['Passeios','Deck e Prainha','O deck costeiro do Pontal Norte dá acesso à Praia do Canto.','Ver o passeio','/proposta.html?estilo=litoral#local','deck'],
-    ['Mar Azul','Uma vaga rotativa','Uma vaga de garagem por estadia, com acesso pela Rua Miguel Matte.','Ver fotos do apartamento','/proposta.html?estilo=litoral#apartamento','car'],
-    ['Apartamento','Até 4 hóspedes','Cama king no quarto, sofá retrátil e cama compacta na sala.','Ver fotos do apartamento','/proposta.html?estilo=litoral#apartamento','bed'],
-    ['Temporada','Réveillon na Barra Norte','Confira as noites de Réveillon no calendário.','Consultar datas','/?reserva=1','fireworks']
+    ['Passeios','Deck e Prainha','O deck costeiro do Pontal Norte dá acesso à Praia do Canto.','Ver o passeio','/#local','deck'],
+    ['Mar Azul','Uma vaga rotativa','Uma vaga de garagem por estadia, com acesso pela Rua Miguel Matte.','Ver fotos do apartamento','/#apartamento','car'],
+    ['Apartamento','Até 4 hóspedes','Cama king no quarto, sofá retrátil e cama compacta na sala.','Ver fotos do apartamento','/#apartamento','bed'],
+    ['Temporada','Réveillon na Barra Norte','Confira as noites de Réveillon no calendário.','Consultar datas','/agenda.html','fireworks']
   ];
   const details = {
     beach:'M0 19V-1m-16 0q16-22 32 0zm-20 24q7-6 14 0t14 0t14 0',
@@ -567,4 +567,42 @@ if (oldHighlights || coverFacts) {
   reduced.addEventListener('change',()=>{active=!reduced.matches;sync();});
   show(0);sync();
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();},{threshold:.25}).observe(section);
+}
+
+const calendarView = document.getElementById('calendar-view');
+const filmView = document.getElementById('film-view');
+
+if (calendarView && filmView) {
+  const openView = (dialog) => {
+    const frame = dialog.querySelector('iframe');
+    if (!frame.hasAttribute('src')) frame.src = frame.dataset.src;
+    dialog.showModal();
+  };
+
+  filmView.addEventListener('close', () => filmView.querySelector('iframe').removeAttribute('src'));
+
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[href]');
+    if (!link || link.target || link.origin !== location.origin) return;
+
+    if (link.pathname === '/agenda.html' || link.pathname === '/aftermovie.html') {
+      event.preventDefault();
+      openView(link.pathname === '/agenda.html' ? calendarView : filmView);
+    } else if (link.pathname === '/' && link.hash) {
+      const section = document.getElementById(link.hash.slice(1));
+      if (!section) return;
+      event.preventDefault();
+      section.scrollIntoView();
+      section.setAttribute('tabindex', '-1');
+      section.focus({ preventScroll: true });
+    }
+  });
+
+  const oldState = new URL(location.href);
+  if (oldState.pathname === '/index.html' || oldState.search || oldState.hash) {
+    history.replaceState(history.state, '', '/');
+    if (oldState.searchParams.get('reserva') === '1') openView(calendarView);
+    else if (oldState.hash) document.getElementById(oldState.hash.slice(1))?.scrollIntoView();
+  }
 }
