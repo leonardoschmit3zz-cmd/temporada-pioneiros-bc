@@ -45,13 +45,14 @@ Validação do adaptador: usar o schema oficial recebido, garantir idempotência
 | Campo | Valor de trabalho | Evidência ou pendência |
 |---|---|---|
 | Nome e tipo | Mar Azul · apartamento inteiro para temporada | Anúncio do imóvel. |
-| Endereço | Rua Miguel Matte, 130, Pioneiros, Balneário Camboriú, SC, Brasil | Endereço do anúncio. Conferir o CEP da entrada antes de publicar PostalAddress. |
+| Endereço | Rua Miguel Matte, 130, Pioneiros, Balneário Camboriú, SC, 88331-030, Brasil | Endereço do anúncio e da ficha do edifício no Waze. |
 | Capacidade máxima | 4 hóspedes | Limite constante na página e nas regras publicadas. A sugestão anterior de 4 a 5 não entrou em produção. |
 | Quartos | 1 | Descrição publicada e fotos do quarto. |
 | Banheiros | 1 identificado nas fotos | Quantidade total depende de confirmação para numberOfBathroomsTotal. |
 | Comodidades | Cama king, sofá retrátil, cama compacta, cozinha integrada, 1 vaga rotativa por locação | Descrição do anúncio e galeria. |
-| Pino de entrada | Pendente | As imagens locais inspecionadas não trazem GPS EXIF. O centro da visualização do mapa não identifica a porta. |
-| Limpeza, ISS e cancelamento | Pendentes | Limpeza é um valor comercial. O ISS depende do enquadramento e da base aplicável. O prazo e as condições de cancelamento exigem política aprovada. |
+| Referência no mapa | [Edifício Mar Azul, nº 130](https://www.waze.com/live-map/directions/br/sc/edificio-mar-azul?to=place.ChIJfdMeJvHJ2JQRPnFL4tXwC_c) | O ponto do edifício serve para navegação. As coordenadas exatas da porta com seis casas continuam pendentes. |
+| Limpeza | R$ 120 fixos por estadia, uma vez por reserva | Valor definido pelo proprietário. Configurar fees_minor = 12000 no inventário do Mar Azul. |
+| ISS e cancelamento | Pendentes | O ISS depende do enquadramento e da base aplicável. O prazo e as condições de cancelamento exigem política aprovada. |
 
 **Descrição sugerida:** Apartamento inteiro para temporada no Edifício Mar Azul, na Barra Norte de Balneário Camboriú, perto da Praia Central e da roda-gigante. Acomoda até quatro hóspedes e tem um quarto com cama king, sala com sofá retrátil e cama compacta, cozinha integrada e uma vaga rotativa por locação. Consulte as datas e as condições da estadia pelo calendário.
 
