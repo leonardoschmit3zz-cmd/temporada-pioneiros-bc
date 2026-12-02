@@ -70,13 +70,42 @@ A montagem da anfitriã tem 1.200 px e a foto do deck tem 1.600 px. Elas não en
 - Solicitar oito originais horizontais com pelo menos 1.024 px, idealmente 1.920 × 1.080 ou melhor. Ordem do manifesto: sala, quarto, banheiro, cozinha, outra vista da sala, outra vista do quarto, entrada da unidade e vista real da janela.
 - Publicar em CDN com URLs HTTPS estáveis, sem login, expiração ou marca d’água. Medir largura real após exportação, validar conteúdo e resposta HTTP de cada arquivo, conferir acesso para Googlebot e preencher GVR_MEDIA_FILE na ordem aprovada. A [orientação do Google](https://developers.google.com/hotels/vacation-rentals/dev-guide/onboarding) informa que o Google pode reordenar as imagens.
 
-## Fase 2 · especificação Pix InfinitePay
+## Fase 2 · Pix estático e confirmação manual
 
-1. Criar cotação no servidor com inventário versionado. Em centavos, somar diárias, limpeza fixa e ISS sobre a base aprovada. Reusar a mesma função no feed e no checkout, conferir total, moeda, data de entrada e saída. Mostrar a discriminação antes do QR, sem desconto adicional por forma de pagamento.
-2. Usar somente API de cobrança Pix dinâmica que devolva o QR para renderização no próprio site e aceite validade de 15 a 30 minutos, inicialmente proposta em 20. Não oferecer cartão nem link de pagamento. A [API pública do Checkout InfinitePay](https://www.infinitepay.io/checkout-documentacao) documenta geração de links, mesmo com seleção Pix. A habilitação do produto compatível com QR no site, sem link, precisa ser confirmada com a InfinitePay antes da implementação.
-3. Antes de criar a cobrança, gravar retenção transacional para todas as noites, com restrição de unicidade por imóvel e noite e data de expiração. Persistir ID da reserva, cotação e identificador da cobrança. Exibir QR e status consultado no servidor. Enquanto a cobrança estiver pendente, a retenção bloqueia as noites.
-4. Webhook é um aviso. Conferir a autenticação do mecanismo homologado. No Checkout público, o webhook não tem assinatura e a InfinitePay recomenda confirmação ativa por payment_check. Em qualquer produto escolhido, confirmar o status da cobrança no servidor com o provedor usando credenciais próprias. Conferir identificador, valor integral em centavos, BRL, Pix e o estado de compensação definido pelo provedor. Registrar o identificador único da transação e atualizar retenção e reserva na mesma transação do banco. Reentrega ou concorrência não podem criar outra reserva. Callback do navegador ou payload isolado não confirma pagamento.
-5. Expirar retenções em tarefa recorrente e na consulta de disponibilidade, reconciliando status com o provedor antes de liberar. Se o provedor estiver indisponível, reconciliar antes de disponibilizar novamente. Pagamento tardio após liberação exige conciliação e tratamento de estorno ou nova disponibilidade, sem retomar noites já vendidas.
-6. Se o recebedor continuar sendo o CNPJ do restaurante, exibir antes do QR: “Pagamento recebido por CNPJ {CNPJ confirmado}, nome fantasia {nome fantasia confirmado}”. Usar os dados efetivos cadastrados e conferi-los com o comprovante. Nenhum CNPJ ou nome fictício deve ir para produção.
+Fluxo especificado para o Mar Azul em três telas. A chave Pix é a chave de telefone em formato E.164 já definida pelo proprietário para a conta PJ da InfinitePay. Configurar a chave, o CNPJ, o nome fantasia efetivo e a cidade antes da implantação. Manter confirmação manual pelo proprietário após conferir o crédito. O fluxo não utiliza gateway, webhook, cartão ou link de pagamento.
+
+### Tela 1 · resumo e pagamento
+
+1. Cotar o período no servidor com a mesma função e versão de inventário do feed. Somar diárias, limpeza fixa e ISS sobre a base aprovada, em centavos. Mostrar o detalhamento e o total em BRL. A versão atual do site seleciona datas e calcula hospedagem. A ligação com a cotação integral faz parte da Fase 2.
+2. Gerar no servidor um código de reserva com seis caracteres alfanuméricos, com restrição de unicidade e nova tentativa em colisão. Ao pedir o QR, revalidar a disponibilidade e o valor e criar uma pré-reserva por 30 minutos em transação. Bloquear todas as noites, com saída exclusiva, e impedir duas retenções concorrentes para o mesmo imóvel e noite. Uma repetição do mesmo pedido deve recuperar a pré-reserva existente, sem renovar o prazo automaticamente.
+3. Gerar o BR Code no navegador usando os dados devolvidos pelo servidor. Codificar TLV EMV com comprimentos corretos e campos normalizados em ASCII, conforme o [manual do Banco Central](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf).
+
+| ID do BR Code | Conteúdo |
+|---|---|
+| 00 | Indicador de formato `01`. |
+| 26.00 | Identificador Pix `br.gov.bcb.pix`. |
+| 26.01 | Chave de telefone configurada, com DDI em formato E.164. |
+| 52 / 53 | Categoria `0000` e moeda BRL `986`. |
+| 54 / 58 | Valor da cotação com duas casas decimais e ponto. País `BR`. |
+| 59 / 60 | Nome do recebedor com até 25 caracteres e cidade com até 15, sem acentos. |
+| 62.05 | Código da reserva como referência da transação. |
+| 63 | CRC-16/CCITT-FALSE sobre o payload até `6304`, seguido de quatro caracteres hexadecimais maiúsculos. |
+
+4. Desenhar o QR com biblioteca JS local e mostrar o mesmo payload como **Pix Copia e Cola**. Acima do QR, mostrar nome do recebedor, CNPJ e total. Se o nome fantasia ainda for o do restaurante, mostrar o nome atual e o CNPJ efetivo. O cliente deve conferir esses dados no app bancário. Atualizar a exibição quando a mudança cadastral estiver refletida no banco.
+
+### Tela 2 · Já paguei meu QR code
+
+Exibir **Já paguei meu QR code** abaixo do QR. O botão abre a tela com código de reserva em destaque e registra, se necessário, que o cliente informou pagamento. Esse registro não altera o status para confirmado e não estende o bloqueio de 30 minutos.
+
+### Tela 3 · envio do comprovante
+
+Exibir **Confirme sua reserva mandando o comprovante via WhatsApp** e o botão **Enviar comprovante de pagamento via WhatsApp**. Usar `https://wa.me/5547984911003` com parâmetro `text` montado por `URLSearchParams` ou `encodeURIComponent`, contendo código da reserva, imóvel, check-in, check-out, número de hóspedes e total. O cliente anexa o comprovante no WhatsApp. Mostrar **A reserva só será confirmada após o proprietário verificar o crédito na conta**.
+
+### Confirmação, expiração e aceite
+
+- Estados mínimos: pré-reservada, confirmada e expirada. Persistir a cotação e o vencimento no servidor. Consultas e novas retenções ignoram estados vencidos e uma tarefa recorrente materializa a expiração. A liberação nunca depende de o cliente deixar a tela aberta.
+- O proprietário confere o crédito na conta PJ, valor e referência disponíveis e confirma por ação autenticada. Registrar um identificador bancário único da transação quando disponível e impedir reuso do mesmo crédito. A atualização é idempotente e transacional. Comprovante e clique do visitante são referências, não validação financeira.
+- Os 30 minutos são validade da pré-reserva. O QR estático pode continuar pagável depois do prazo. Crédito recebido após expiração exige conciliação manual e não deve recuperar noites já liberadas ou vendidas automaticamente.
+- Testar centavos idênticos no feed e no checkout, CRC com vetor do manual, leitura em apps bancários com recebedor e valor corretos, mensagem do WhatsApp no desktop e celular, tentativa concorrente de reservar as mesmas noites, clique sem crédito, expiração, pagamento tardio e confirmação repetida.
 
 Nesta fase não há código de pagamento. Execute `node --test gvr/pricing.test.mjs` para testar a cotação.
