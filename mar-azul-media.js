@@ -168,7 +168,11 @@ studioStyle.textContent = `
   .local-panel .map-spotlight .map-location-footer a{color:#ffe4a1!important;font-weight:650}
   .local-panel .rent-marker:focus-visible{outline:3px solid #fff;outline-offset:3px}
   @media(prefers-reduced-motion:no-preference){
-    .map-spotlight:not([hidden]) .rent-marker{animation:rent-arrival .55s cubic-bezier(.16,.75,.3,1) both}
+    .map-spotlight:not([hidden]) .map-shot iframe{animation:map-plan-reveal 1.35s ease-out both}
+    .map-spotlight:not([hidden]) .rent-marker{animation:rent-arrival .55s cubic-bezier(.16,.75,.3,1) .65s both}
+    @keyframes map-plan-reveal{0%,18%{filter:grayscale(1) brightness(1.07)}100%{filter:grayscale(0) brightness(1)}}
+    .map-spotlight:not([hidden]) .map-shot::after{animation:map-scan 1.25s ease-out both}
+    @keyframes map-scan{0%{background:linear-gradient(90deg,transparent 35%,#fff7 50%,transparent 65%) -100% 0/50% 100% no-repeat}85%{background-position:200% 0}100%{background:transparent}}
     .map-spotlight:not([hidden]) .rent-house::after{animation:rent-pulse 2.1s ease-out infinite}
     @keyframes rent-arrival{from{opacity:0;transform:translate(9px,8px)}to{opacity:1;transform:translate(0,0)}}
     @keyframes rent-pulse{0%{transform:scale(1);opacity:.95}80%,100%{transform:scale(1.8);opacity:0}}
