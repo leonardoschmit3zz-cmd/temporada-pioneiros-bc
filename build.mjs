@@ -4,16 +4,28 @@ import { rm, mkdir, readFile, writeFile } from 'node:fs/promises';
 const address = new URL(process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:3000');
 if (!['https:', 'http:'].includes(address.protocol)) throw new Error('Invalid site URL');
 const canonical = new URL('/', address).href;
+const searchPreview = new URL('/media/mar-azul-mapa-fotos.webp', canonical).href;
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 const source = await readFile('index.html', 'utf8');
 const page = source.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/, (_, raw) => {
   const apartment = JSON.parse(raw);
   apartment.url = canonical;
   apartment.name = 'Mar Azul · Diárias e temporada em Balneário Camboriú';
-  apartment.image = apartment.image.map(path => new URL(path, canonical).href);
+  apartment.image = [...apartment.image, 'media/sala-integrada.webp', 'media/mini-camaPhoto.webp']
+    .map(path => new URL(path, canonical).href);
+  apartment.mainEntityOfPage = {
+    '@type': 'WebPage',
+    '@id': canonical,
+    primaryImageOfPage: {
+      '@type': 'ImageObject',
+      contentUrl: searchPreview,
+      width: 1200,
+      height: 900,
+    },
+  };
   return '<script type="application/ld+json">' + JSON.stringify(apartment).replaceAll('<', '\\u003c') + '</script>';
 });
-const icon = '<link rel="icon" href="/favicon.png?v=2" type="image/png" sizes="192x192">';
+const icon = '<link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">';
 const noindex = '<meta name="robots" content="noindex,follow">';
 const languageScript = '<script src="/site-language.js"></script>';
 const summer = 'Janeiro e fevereiro na Barra Norte. Alugue o Mar Azul por diária ou temporada, perto da Praia Central. Confira datas e valores com a anfitriã.';
@@ -26,11 +38,15 @@ const seo = [
   `<meta property="og:url" content="${escape(canonical)}">`,
   '<meta property="og:title" content="Mar Azul | Diárias e temporada em Balneário Camboriú">',
   '<meta property="og:description" content="Janeiro e fevereiro de 2027 em Balneário Camboriú. Alugue o Mar Azul por diária ou temporada, perto da Praia Central. Consulte datas e valores.">',
-  `<meta property="og:image" content="${escape(new URL('media/quartoPhoto.webp',canonical).href)}">`,
+  `<meta property="og:image" content="${escape(searchPreview)}">`,
+  '<meta property="og:image:width" content="1200">',
+  '<meta property="og:image:height" content="900">',
+  '<meta property="og:image:alt" content="Mapa com o pino do Edifício Mar Azul e fotos do quarto, da sala e da vista">',
   '<meta name="twitter:card" content="summary_large_image">',
 ].join('\n');
 await mkdir('dist', { recursive: true });
 await mkdir('dist/media', {recursive:true});
+await writeFile('dist/media/mar-azul-mapa-fotos.webp', await readFile('mar-azul-mapa-fotos.webp'));
 const files=JSON.parse((await Promise.all([0, 1, 2, 3, 4, 5].map(i=>readFile('media-'+i+'.txt','utf8')))).join(''));
 for (const [name, data] of Object.entries(files)) {
   if (/\.(webp|png|jpe?g)$/i.test(name)) await writeFile('dist/media/' + name, Buffer.from(data, 'base64'));
