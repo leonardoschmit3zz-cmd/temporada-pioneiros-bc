@@ -156,6 +156,23 @@ if (bookingPage && document.documentElement.classList.contains('booking-minimal'
 }
 const studioStyle = document.createElement('style');
 studioStyle.textContent = `
+  .coast-stage .map-spotlight{color:#f8f4ea;background:#192329}
+  .map-spotlight .map-shot{position:relative;height:clamp(285px,41vw,460px);overflow:hidden;isolation:isolate;background:#dce6e8}
+  .map-spotlight .map-shot iframe{width:100%;height:100%;display:block;margin:0;border:0;border-radius:0}
+  .map-spotlight .map-shot::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 42px #16243021}
+  .local-panel .map-spotlight .rent-marker{position:absolute;z-index:2;top:43%;left:53%;display:flex;align-items:center;gap:.5rem;max-width:44%;padding:.45rem .65rem;border:1px solid #fae29d;border-radius:8px;background:#1a2429;color:#fff!important;text-decoration:none;box-shadow:0 6px 18px #15202755;font:700 .74rem/1.2 system-ui}
+  .rent-marker .rent-house{position:relative;display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:50%;background:#ffe4a1;color:#252019}
+  .rent-house::after{content:'';position:absolute;inset:0;pointer-events:none;border:1px solid #ffe4a1;border-radius:inherit}
+  .rent-marker strong,.rent-marker small{display:block;white-space:nowrap}.rent-marker small{margin-top:.16rem;color:#efdfb6}
+  .map-spotlight .map-location-footer{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap;padding:.65rem .9rem}
+  .local-panel .map-spotlight .map-location-footer a{color:#ffe4a1!important;font-weight:650}
+  .local-panel .rent-marker:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  @media(prefers-reduced-motion:no-preference){
+    .map-spotlight:not([hidden]) .rent-marker{animation:rent-arrival .55s cubic-bezier(.16,.75,.3,1) both}
+    .map-spotlight:not([hidden]) .rent-house::after{animation:rent-pulse 2.1s ease-out infinite}
+    @keyframes rent-arrival{from{opacity:0;transform:translate(9px,8px)}to{opacity:1;transform:translate(0,0)}}
+    @keyframes rent-pulse{0%{transform:scale(1);opacity:.95}80%,100%{transform:scale(1.8);opacity:0}}
+  }
   .coast-stage .site-plan{color:#fbf8ed;background:#151c23}
   .site-plan .site-plan-shot{position:relative;overflow:hidden;aspect-ratio:16/9;min-height:150px;isolation:isolate}
   .site-plan .site-plan-shot img{width:100%;height:100%;object-fit:cover;object-position:center 57%}
@@ -175,10 +192,10 @@ document.head.append(studioStyle);
 
 const routePlans = {
   praia: {
-    title: 'Praia Central',
+    title: 'Deck Balnéario',
     image: '/media/deck-prainha-16x9.webp',
     alt: 'Orla da Barra Norte vista do deck do Pontal Norte',
-    destination: 'Praia Central, Pontal Norte, Balneário Camboriú',
+    destination: 'Deck do Pontal Norte, Balneário Camboriú',
     path: 'M16 45 H98 Q112 45 124 32 T155 25 H214 Q234 25 246 37 T294 42 H344'
   },
   roda: {
@@ -190,15 +207,64 @@ const routePlans = {
   }
 };
 
-for (const slide of document.querySelectorAll('.coast-stage figure')) {
+for (const tour of document.querySelectorAll('[data-coastal-tour]')) {
+  const stage = tour.querySelector('.coast-stage');
+  const originalMap = stage.querySelector('iframe');
+  if (!originalMap) continue;
+  const mapUrl = new URL(originalMap.src);
+  mapUrl.searchParams.delete('t');
+  mapUrl.searchParams.delete('ll');
+  const address = 'Edifício Mar Azul, Rua Miguel Matte, 130, Balneário Camboriú, SC';
+  mapUrl.searchParams.set('q',address);
+  mapUrl.searchParams.set('z','17');
+
+  const locationSlide = document.createElement('figure');
+  locationSlide.className = 'map-spotlight';
+  locationSlide.setAttribute('data-tour-slide','');
+  locationSlide.dataset.walkDescription = 'Edifício Mar Azul · Rua Miguel Matte, 130';
+  locationSlide.dataset.slideDuration = '8500';
+  const shot = document.createElement('div');
+  shot.className = 'map-shot';
+  const mapFrame = originalMap.cloneNode(false);
+  mapFrame.src = mapUrl.href;
+  mapFrame.title = 'Mapa da Rua Miguel Matte, 130, Edifício Mar Azul';
+  const marker = document.createElement('a');
+  marker.className = 'rent-marker';
+  marker.href = '/?reserva=1';
+  marker.setAttribute('aria-label','FOR RENT · Consultar datas no Mar Azul');
+  marker.innerHTML = '<span class="rent-house"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="m2 11 10-8 10 8h-3v9h-5v-6h-4v6H5v-9z"/></svg></span><span><strong>FOR RENT</strong><small>Consultar datas</small></span>';
+  shot.append(mapFrame,marker);
+  const footer = document.createElement('div');
+  footer.className = 'map-location-footer';
+  const name = document.createElement('strong');
+  name.textContent = 'Edifício Mar Azul · nº 130';
+  const maps = document.createElement('a');
+  maps.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address);
+  maps.target = '_blank';
+  maps.rel = 'noopener';
+  maps.textContent = 'Abrir no mapa ↗';
+  footer.append(name,maps);
+  locationSlide.append(shot,footer);
+
+  const control = document.createElement('button');
+  control.type = 'button';
+  control.setAttribute('data-tour-index','');
+  control.textContent = 'Localização no mapa';
+  tour.querySelector('.coast-controls').prepend(control);
+  stage.prepend(locationSlide);
+}
+
+for (const slide of document.querySelectorAll('.coast-stage figure:not(.map-spotlight)')) {
   const frame = slide.querySelector('iframe');
   const route = slide.querySelector('.walking-route');
   if (!frame || !route) continue;
   const wheel = !!route.querySelector('#roda-rota');
   const plan = wheel ? routePlans.roda : routePlans.praia;
   const tour = slide.closest('[data-coastal-tour]');
-  const tab = tour?.querySelectorAll('[data-tour-index]')[wheel ? 2 : 0];
-  if (tab) tab.textContent = wheel ? 'Rota da roda-gigante' : 'Rota da praia';
+  const tab = tour?.querySelectorAll('[data-tour-index]')[wheel ? 3 : 1];
+  if (tab) tab.textContent = wheel ? 'Rota da roda-gigante' : plan.title;
+  slide.dataset.walkDescription = 'Mar Azul até ' + (wheel ? 'a roda-gigante' : 'o Deck Balnéario') + ' · tempo estimado';
+  slide.dataset.slideDuration = '6500';
 
   const photo = document.createElement('div');
   photo.className = 'site-plan-shot';
