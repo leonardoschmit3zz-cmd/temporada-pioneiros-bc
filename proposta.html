@@ -196,6 +196,17 @@ html.litoral main :is(#local,#apartamento,#barra-norte,#anfitria) {scroll-margin
   html.litoral .hero .actions .cta:hover {transform:translateY(-3px);box-shadow:0 5px 12px #0002}
 }
 </style>
+<style>
+html body main > ul.facts.wrap {
+  margin-inline: auto;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
+html body main > ul.facts.wrap > li {
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
