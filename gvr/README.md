@@ -40,6 +40,23 @@ Validação do adaptador: usar o schema oficial recebido, garantir idempotência
 - Antes de commitar o JSON-LD real, obter o endereço postal completo, coordenadas confirmadas em seis casas, capacidade máxima e banheiros, oito URLs aptas e uma oferta reconciliada com o preço visível. O bloco VacationRental deve usar identifier estável mar-azul-130, url canônica, address PostalAddress, geo GeoCoordinates, image e containsPlace Accommodation com occupancy QuantitativeValue, numberOfBathroomsTotal e amenityFeature. Somente incluir offers com priceSpecification, priceCurrency BRL e availability para oferta vigente, verificável e consistente com as datas.
 - Submeter a página de homologação ou o HTML final ao [Rich Results Test](https://search.google.com/test/rich-results). Registrar o resultado antes de commitar a marcação real. Medir o mobile no PageSpeed Insights depois de publicar uma versão de homologação acessível e registrar a métrica de carregamento usada para o limite de 2 s. O build local não substitui essas validações.
 
+### Ficha do imóvel · dados disponíveis
+
+| Campo | Valor de trabalho | Evidência ou pendência |
+|---|---|---|
+| Nome e tipo | Mar Azul · apartamento inteiro para temporada | Anúncio do imóvel. |
+| Endereço | Rua Miguel Matte, 130, Pioneiros, Balneário Camboriú, SC, Brasil | Endereço do anúncio. Conferir o CEP da entrada antes de publicar PostalAddress. |
+| Capacidade máxima | 4 hóspedes | Limite constante na página e nas regras publicadas. A sugestão anterior de 4 a 5 não entrou em produção. |
+| Quartos | 1 | Descrição publicada e fotos do quarto. |
+| Banheiros | 1 identificado nas fotos | Quantidade total depende de confirmação para numberOfBathroomsTotal. |
+| Comodidades | Cama king, sofá retrátil, cama compacta, cozinha integrada, 1 vaga rotativa por locação | Descrição do anúncio e galeria. |
+| Pino de entrada | Pendente | As imagens locais inspecionadas não trazem GPS EXIF. O centro da visualização do mapa não identifica a porta. |
+| Limpeza, ISS e cancelamento | Pendentes | Limpeza é um valor comercial. O ISS depende do enquadramento e da base aplicável. O prazo e as condições de cancelamento exigem política aprovada. |
+
+**Descrição sugerida:** Apartamento inteiro para temporada no Edifício Mar Azul, na Barra Norte de Balneário Camboriú, perto da Praia Central e da roda-gigante. Acomoda até quatro hóspedes e tem um quarto com cama king, sala com sofá retrátil e cama compacta, cozinha integrada e uma vaga rotativa por locação. Consulte as datas e as condições da estadia pelo calendário.
+
+Nos arquivos locais da pasta midia, há uma foto da cama com 1.140 × 2.048 px, uma do hall do edifício com 1.280 × 720 px e uma da escada com 1.119 × 2.048 px. A foto da cama atende à largura mínima e é candidata a entrar no manifesto depois de publicada em URL estável. As outras duas representam o acesso ao edifício. A galeria principal ainda precisa de originais do banheiro, da sala e dos demais ambientes.
+
 ### Checklist de mídia
 
 Dimensões medidas nos WebP publicados para o imóvel. Nenhuma dessas fotos individuais atende à largura pedida.
