@@ -9,11 +9,14 @@ const source = await readFile('index.html', 'utf8');
 const page = source.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/, (_, raw) => {
   const apartment = JSON.parse(raw);
   apartment.url = canonical;
+  apartment.name = 'Mar Azul · Diárias e temporada em Balneário Camboriú';
   apartment.image = apartment.image.map(path => new URL(path, canonical).href);
   return '<script type="application/ld+json">' + JSON.stringify(apartment).replaceAll('<', '\\u003c') + '</script>';
 });
 const icon = '<link rel="icon" href="/favicon.png?v=2" type="image/png" sizes="192x192">';
 const noindex = '<meta name="robots" content="noindex,follow">';
+const languageScript = '<script src="/site-language.js"></script>';
+const summer = 'Janeiro e fevereiro na Barra Norte. Alugue o Mar Azul por diária ou temporada, perto da Praia Central. Confira datas e valores com a anfitriã.';
 const seo = [
   icon,
   '<meta name="robots" content="max-image-preview:large">',
@@ -21,9 +24,9 @@ const seo = [
   '<meta property="og:type" content="website">',
   '<meta property="og:locale" content="pt_BR">',
   `<meta property="og:url" content="${escape(canonical)}">`,
-  '<meta property="og:title" content="Diárias e temporada em Balneário Camboriú | Mar Azul">',
-  '<meta property="og:description" content="Alugue o apartamento Mar Azul por diárias ou temporada na Barra Norte de Balneário Camboriú. Até 4 hóspedes, cama king e 1 vaga rotativa. Consulte datas e valores.">',
-  `<meta property="og:image" content="${escape(new URL('media/dwight-anne-mar-azul.webp',canonical).href)}">`,
+  '<meta property="og:title" content="Mar Azul | Diárias e temporada em Balneário Camboriú">',
+  '<meta property="og:description" content="Janeiro e fevereiro de 2027 em Balneário Camboriú. Alugue o Mar Azul por diária ou temporada, perto da Praia Central. Consulte datas e valores.">',
+  `<meta property="og:image" content="${escape(new URL('media/quartoPhoto.webp',canonical).href)}">`,
   '<meta name="twitter:card" content="summary_large_image">',
 ].join('\n');
 await mkdir('dist', { recursive: true });
@@ -33,7 +36,6 @@ for (const [name, data] of Object.entries(files)) {
   if (/\.(webp|png|jpe?g)$/i.test(name)) await writeFile('dist/media/' + name, Buffer.from(data, 'base64'));
 }
 for (const name of ['quartoVideo.mp4', 'vistaVideo.mp4']) await rm('dist/media/' + name, { force: true });
-const intro = "<dialog id=\"barraNorteIntro\" aria-label=\"Aftermovie da Barra Norte\" style=\"box-sizing:border-box;width:min(96vw,960px);max-width:none;max-height:96dvh;padding:0;border:1px solid #ffffff44;border-radius:16px;background:#101720;color:#fcf4e6\">\n<form method=\"dialog\" style=\"display:flex;justify-content:flex-end;padding:.45rem .7rem\"><button type=\"submit\" autofocus>Ir ao apartamento</button></form>\n<iframe data-src=\"/aftermovie.html\" title=\"Aftermovie e fotos da Barra Norte\" allow=\"autoplay; encrypted-media; fullscreen; picture-in-picture\" allowfullscreen style=\"display:block;border:0;width:100%;height:min(83dvh,860px)\"></iframe>\n</dialog>\n<script>\n(() => {\n  if (new URLSearchParams(location.search).get('reserva') === '1') {\n    return;\n  }\n  const dialog = document.querySelector('#barraNorteIntro');\n  try { if (sessionStorage.getItem('barra-norte-intro')) return; } catch {}\n  if (typeof dialog.showModal !== 'function') return;\n  const frame = dialog.querySelector('iframe');\n  dialog.addEventListener('close', () => {\n    frame.removeAttribute('src');\n    try { sessionStorage.setItem('barra-norte-intro', '1'); } catch {}\n  });\n  frame.src = frame.dataset.src;\n  dialog.showModal();\n})();\n</script>";
 const legacyModal = /<dialog id="welcome"[\s\S]*?<\/dialog>/g;
 const legacyScript = /\(\(\) => \{\s*const welcome=\$\('welcome'\),[\s\S]*?\n\s*welcome\.showModal\(\);\s*show\(0\);\s*\n\}\)\(\);/g;
 if ([...page.matchAll(legacyModal)].length !== 1 || [...page.matchAll(legacyScript)].length !== 1) {
@@ -63,9 +65,9 @@ const localPanel = '<section class="local-panel" id="local" aria-labelledby="loc
 const refreshedStyles = '<style>:root{--green:#171717;--ink:#171717;--muted:#464646}.proposta-topo{background:#f7f5ef!important;color:#171717!important}.proposta-topo .place,.proposta-topo .hero p.desc,.proposta-topo .hero figcaption{color:#292929!important;text-shadow:none!important}.proposta-topo .hero figcaption{background:#f7f5ef}.proposta-topo .hero a.secondary{background:transparent!important;border-color:#202020!important;color:#202020!important}.proposta-topo .hero a.cta:not(.secondary),.top .cta,.reserve .cta,.coast-controls button[aria-pressed=true]{background:#171717!important;border-color:#171717!important;color:#fff!important}.area{background:#161616!important;color:#f7f5ef!important}.area .cta{color:#fff;border-color:#fff}.coast-stage,.coast-stage figcaption,.photo-collection,.booking-photo,.instagram-credit,.media-hero mar-azul-photos,.thumb-row button,.thumb-row button span{background:#151515!important}.local-panel,.booking-page{color:#171717!important}.coast-stage figure>.walking-route{display:block;position:static;height:38px;width:100%;padding:0 7px 3px;box-sizing:border-box;filter:none}.route-key{display:flex;justify-content:space-between;padding:8px 12px 0;color:#fff;font:600 .75rem system-ui}.coast-stage figure>img[src$="fachada-atual.webp"],.coast-stage figure>img[src$="rua-roda-gigante.webp"]{object-fit:contain}.walking-route circle{fill:#161616}@media(max-width:730px){.media-hero mar-azul-photos,.proposta-topo .media-hero mar-azul-photos{background:transparent!important;color:#171717!important}}</style>';
 const localStyles = '<style>.local-panel{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(16px,4vw,48px);padding:clamp(24px,4vw,44px) 0;color:#142c29;background:#f7f5ef}.local-panel>section{min-width:0}.local-panel h2,.local-panel h3{font:400 clamp(1.6rem,3vw,2.2rem)/1.15 Georgia,serif;margin:0 0 .45rem;color:inherit}.local-panel p{margin:0 0 .65rem}.local-panel iframe{display:block;width:100%;height:360px;border:1px solid #d2d9cf;border-radius:8px;background:#fff;margin:.7rem 0}.local-panel a{color:#153c34;text-underline-offset:3px}@media(max-width:780px){.local-panel{grid-template-columns:minmax(0,1fr)}.local-panel iframe{height:330px}}.host-minimal-card{padding:1rem 0;border-top:1px solid #d2d9cf}</style>';
 const bookingPage = '<main hidden class="booking-page"><a class="return" href="/" target="_top">← Voltar ao apartamento</a><div class="calendar-slot"></div><h2>Fotos do apartamento e da cidade</h2><mar-azul-photos></mar-azul-photos>' + localPanel + '<dialog class="booking-photo" aria-label="Foto ampliada"><header><strong></strong><form method="dialog"><button>Fechar</button></form></header><img alt=""></dialog></main>';
-const home = reviseCalendar(page).replace('</head>', () => icon + noindex + bookingMode + promoStyles + localStyles + coastStyles + refreshedStyles + '</head>').replace('data-src="' + mapSource + '"', 'data-src="' + escape(satellite.href) + '"').replace(legacyModal, '').replace(legacyScript, '').replace('</body>', () => bookingPage + intro + moduleTag + '\n</body>');
+const home = reviseCalendar(page).replace('<head>', () => '<head>' + languageScript).replace('</head>', () => icon + noindex + bookingMode + promoStyles + localStyles + coastStyles + refreshedStyles + '</head>').replace('data-src="' + mapSource + '"', 'data-src="' + escape(satellite.href) + '"').replace(legacyModal, '').replace(legacyScript, '').replace('</body>', () => bookingPage + moduleTag + '\n</body>');
 const aftermovie = await readFile('aftermovie.html', 'utf8');
-await writeFile('dist/aftermovie.html', aftermovie.replace('</title>', () => '</title>' + icon));
+await writeFile('dist/aftermovie.html', aftermovie.replace('</title>', () => '</title>' + icon + languageScript));
 const mediaModule = (await readFile('mar-azul-media.js','utf8')).replace("['Vista', 'vistaPhoto.webp']", "['Sala', 'sala-integrada.webp'], ['Cozinha', 'cozinha.webp'], ['Vista', 'vistaPhoto.webp']").replace("['Atlântica', 'proposta-atlantica.webp']", "['Atlântica', 'proposta-atlantica.webp'], ['Rua da roda', 'rua-roda-gigante.webp']");
 await writeFile('dist/mar-azul-media.js', mediaModule);
 const tourModule = (await readFile('coastal-tour.js','utf8'))
@@ -102,9 +104,12 @@ const compactViews = `<style>
 </style>
 <dialog class="compact-view" id="calendar-view" aria-label="Calendário do Mar Azul"><form method="dialog"><button autofocus>Fechar calendário</button></form><iframe title="Datas e valores" data-src="/agenda.html"></iframe></dialog>
 <dialog class="compact-view" id="film-view" aria-label="Aftermovie da Barra Norte"><form method="dialog"><button autofocus>Fechar vídeo</button></form><iframe title="Aftermovie da Barra Norte" data-src="/aftermovie.html" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></dialog>`;
+await writeFile('dist/site-language.js', await readFile('site-language.js'));
 const proposal = originalProposal
-  .replace(/<title>[^<]*<\/title>/, '<title>Diárias e temporada em Balneário Camboriú | Mar Azul</title>')
-  .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="Alugue o apartamento Mar Azul por diárias ou temporada na Barra Norte de Balneário Camboriú. Até 4 hóspedes, cama king e 1 vaga rotativa. Consulte datas e valores.">')
+  .replace('<head>', () => '<head>' + languageScript)
+  .replace('<p class="hero-capacity">', () => '<p class="summer-copy">' + summer + '</p><p class="hero-capacity">')
+  .replace(/<title>[^<]*<\/title>/, '<title>Mar Azul | Diárias e temporada em Balneário Camboriú</title>')
+  .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="Janeiro e fevereiro de 2027 em Balneário Camboriú. Alugue o Mar Azul por diária ou temporada, perto da Praia Central. Consulte datas e valores.">')
   .replace('Uma janela para a Barra Norte', 'Apartamento por diárias e temporada em Balneário Camboriú')
   .replace('<section class="section wrap reserve">', () => rentalInfo + '<section class="section wrap reserve">')
   .replace('<meta name="robots" content="noindex,follow">', '')
@@ -114,7 +119,9 @@ const proposal = originalProposal
   .replace('</head>', () => promoStyles + localStyles + coastStyles + refreshedStyles + "<style>\n.proposta-topo{background:linear-gradient(105deg,#091914f5 0%,#091914c4 45%,#09191469 100%),url('/media/proposta-reveillon.webp') center 41%/cover no-repeat;color:#fff;padding-bottom:1.2rem}\n.proposta-topo .top{border-color:#ffffff45}.proposta-topo .place,.proposta-topo .hero p.desc{color:#f0f3ed}.proposta-topo a.secondary{border-color:#fff;color:#fff;background:#142c29c7}\n.proposta-topo .hero figcaption{color:#fff;text-shadow:0 1px 4px #000}\n.host-minimal .host{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;padding:1rem 0;color:#142c29}.host-minimal .host img{width:53px;height:53px;border-radius:50%;object-fit:cover}\n.host-minimal .host strong,.host-minimal .host small{display:block}.host-minimal .hostLinks{display:flex;gap:.4rem;margin-inline-start:auto}\n.host-minimal .hostLinks a{display:grid;place-items:center;width:44px;height:44px;border:1px solid #c6d1ca;border-radius:50%;background:#fff;color:#153c34}\n.host-minimal .hostLinks svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.5}\n.instagram-credit{position:absolute;top:.75rem;right:.75rem;padding:.3rem .55rem;border-radius:5px;text-decoration:none;color:white;background:#142c29b8;font:550 .73rem/1.3 system-ui}\n@media(max-width:730px){.proposta-topo .media-hero mar-azul-photos{color:#fff}.proposta-topo .hero{padding-top:1rem}.proposta-topo .top{gap:.5rem}}\n</style>" + '</head>')
   .replace('<header class="top wrap">', '<header class="top wrap">')
   .replace('<section class="hero wrap"', () => '<div class="proposta-topo"><div class="wrap">' + (notice ? '<aside class="promo-note">' + notice + '</aside>' : '') + '</div><section class="hero wrap"')
-  .replace('<ul class="facts', () => '</div><div class="wrap">' + localPanel.replace('</section>' + profilePreview, () => regionVideo + '</section>' + profilePreview) + '</div><ul class="facts')
+  .replace('<ul class="facts', () => '</div><div class="wrap">' + localPanel.replace('</section>' + profilePreview, () =>
+      '<div class="region-video-mobile">' + regionVideo + '</div></section><div class="host-column">' + profilePreview +
+      '<div class="region-video-desktop"></div></div>') + '</div><ul class="facts')
   .replace('<figure>', '<figure class="media-hero">')
   .replace('</figcaption></figure>', () => '</figcaption>' + (hostProfile ? '<a class="instagram-credit" href="' + escape(hostProfile) + '" target="_blank" rel="noopener">@' + escape(new URL(hostProfile).pathname.split('/')[1]) + '</a>' : '') + '</figure>')
   .replace('</figure>', '<mar-azul-photos></mar-azul-photos></figure>')

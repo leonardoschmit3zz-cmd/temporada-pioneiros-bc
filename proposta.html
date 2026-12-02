@@ -35,7 +35,7 @@
 <style>html.litoral .hero h1#hero-title{max-width:19ch;font-size:clamp(2.25rem,4.5vw,4.5rem);text-wrap:balance}.hero-capacity{margin:.7rem 0 1rem;font-weight:650}@media(max-width:730px){html.litoral .hero h1#hero-title{font-size:clamp(2.15rem,8vw,3.15rem)}}</style>
 <style>
 .dates-dock{display:inline-flex;flex:none}
-#nav-dates.is-floating{position:fixed;z-index:35;top:max(12px,env(safe-area-inset-top));right:var(--dates-right,12px);box-shadow:0 6px 20px #0004}
+.dates-controls.is-floating{position:fixed;z-index:35;top:max(12px,env(safe-area-inset-top));right:var(--dates-right,12px);box-shadow:0 6px 20px #0004}
 </style>
 <style>
 /* Molduras de fotografia instantânea nas duas galerias de imagem. */
@@ -206,10 +206,33 @@ html body main > ul.facts.wrap > li {
   text-align: center;
 }
 </style>
+<style>
+.dates-controls{display:inline-flex;align-items:center;gap:.45rem}
+.language-picker{display:inline-flex;gap:2px;padding:3px;background:#fffdf9;border:1px solid #ded6c9;border-radius:999px;box-shadow:0 3px 10px #20160d22}
+.language-picker button{border:0;border-radius:999px;background:transparent;color:#25211d;padding:.4rem .42rem;font:650 .72rem system-ui;cursor:pointer;white-space:nowrap}
+.language-picker button[aria-pressed=true]{background:#173843;color:#fff}
+.language-picker button:focus-visible{outline:2px solid #a87532;outline-offset:2px}
+html.litoral .hero .summer-copy{margin:.85rem 0;line-height:1.45;color:#27211c}
+.hero-rental{display:flex;gap:.5rem;align-items:stretch;flex-wrap:wrap;padding:.55rem 0}
+.hero-rental a{padding:.5rem .65rem;border-radius:6px;background:#f6efe3;color:#21342f;font:600 .76rem/1.3 system-ui;text-decoration:none}
+.hero-rental a:first-child{align-content:center}
+.hero-rental a:last-child{display:flex;gap:.55rem;align-items:center;background:#173843;color:#fff}
+.hero-rental small,.hero-rental strong{display:block}.hero-rental small{font-weight:400}
+@media (prefers-reduced-motion:no-preference){.hero-rental .rental-pin{animation:hero-rent-arrive .6s ease-out both}@keyframes hero-rent-arrive{from{transform:translateY(5px);opacity:0}to{transform:none;opacity:1}}}
+html.litoral .local-panel{align-items:start}
+html.litoral .local-panel .host-column>section,html.litoral .region-video-desktop:has(figure){border:1px solid var(--boulevard-line);border-radius:5px;background:var(--boulevard-paper);padding:clamp(1rem,2.6vw,2.4rem);box-shadow:var(--boulevard-shadow)}
+.region-video-desktop:has(figure){margin-top:1rem}
+@media(min-width:781px){
+  .area .card img[src$="proposta-atlantica.webp"]{object-position:center 92%}
+  .area .card img[src$="proposta-deck.webp"]{object-position:center 78%}
+  .area .card img[src$="proposta-roda.webp"]{object-position:center 58%}
+}
+@media(max-width:500px){.dates-controls{gap:.3rem}.language-picker button{padding:.4rem .29rem}.dates-dock #nav-dates{font-size:.78rem;padding-inline:.58rem}}
+</style>
 </head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
-<header class="top wrap"><a class="brand" href="#conteudo">Mar Azul</a><nav class="nav" aria-label="Menu"><a class="jump" href="#apartamento">Apartamento</a><a class="jump" href="#barra-norte">Barra Norte</a><span class="dates-dock"><a class="cta secondary" id="nav-dates" href="/agenda.html">Consultar datas <span aria-hidden="true">↗</span></a></span></nav></header>
+<header class="top wrap"><a class="brand" href="#conteudo">Mar Azul</a><nav class="nav" aria-label="Menu"><a class="jump" href="#apartamento">Apartamento</a><a class="jump" href="#barra-norte">Barra Norte</a><span class="dates-dock"><span class="dates-controls"><span class="language-picker" data-language-picker role="group" aria-label="Idioma / Language / Idioma"><button type="button" data-language="pt" aria-label="Português (Brasil)"><span aria-hidden="true">🇧🇷</span> PT</button><button type="button" data-language="en" aria-label="English"><span aria-hidden="true">🇺🇸</span> EN</button><button type="button" data-language="es" aria-label="Español"><span aria-hidden="true">🇪🇸</span> ES</button></span><a class="cta secondary" id="nav-dates" href="/agenda.html">Consultar datas <span aria-hidden="true">↗</span></a></span></span></nav></header>
 <main id="conteudo">
 <section class="hero wrap" aria-labelledby="hero-title"><div class="hero-copy"><p class="place">Barra Norte · Balneário Camboriú</p><h1 id="hero-title">Uma janela para a Barra Norte</h1><p class="desc">Apartamento por temporada a poucos minutos a pé da Praia Central e perto da roda-gigante.</p><p class="hero-capacity">Até 4 hóspedes · 1 vaga rotativa</p><div class="actions"><a class="cta" href="/agenda.html">Consultar datas <span aria-hidden="true">↗</span></a><a class="cta secondary" href="#apartamento">Ver o apartamento</a><a class="cta secondary" href="#local">Ver localização</a></div></div><figure><img src="/media/quartoPhoto.webp" alt="Janela do quarto do Mar Azul voltada para a Barra Norte" fetchpriority="high"><figcaption>Janela do quarto</figcaption></figure></section>
 <ul class="facts wrap" aria-label="Comodidades"><li><strong>Até 4 hóspedes</strong></li><li><strong>Cama king</strong></li><li><strong>1 vaga rotativa</strong></li></ul>
@@ -244,7 +267,7 @@ viewer.addEventListener('click', event => { if (event.target === viewer) viewer.
 </script>
 <script>
 (() => {
-  const button = document.getElementById('nav-dates');
+  const button = document.querySelector('.dates-controls');
   const slot = button.parentElement;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let scheduled = false;

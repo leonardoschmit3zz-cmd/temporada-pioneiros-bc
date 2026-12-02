@@ -242,8 +242,8 @@ for (const tour of document.querySelectorAll('[data-coastal-tour]')) {
   const marker = document.createElement('a');
   marker.className = 'rent-marker';
   marker.href = '/agenda.html';
-  marker.setAttribute('aria-label','FOR RENT · Consultar datas no Mar Azul');
-  marker.innerHTML = '<span class="rent-house"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="m2 11 10-8 10 8h-3v9h-5v-6h-4v6H5v-9z"/></svg></span><span><strong>FOR RENT</strong><small>Consultar datas</small></span>';
+  marker.setAttribute('aria-label','ALUGAR · Consultar datas no Mar Azul');
+  marker.innerHTML = '<span class="rent-house"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="m2 11 10-8 10 8h-3v9h-5v-6h-4v6H5v-9z"/></svg></span><span><strong>ALUGAR</strong><small>Consultar datas</small></span>';
   shot.append(mapFrame,marker);
   const footer = document.createElement('div');
   footer.className = 'map-location-footer';
@@ -330,8 +330,8 @@ for (const slide of document.querySelectorAll('.coast-stage figure:not(.map-spot
   const price = document.createElement('a');
   price.className = 'plan-price';
   price.href = '/agenda.html';
-  price.textContent = 'A partir de R$ 750';
-  price.setAttribute('aria-label','Consultar datas · a partir de R$ 750');
+  price.textContent = 'Exemplo de diária · R$ 750';
+  price.setAttribute('aria-label','Consultar datas');
   actions.append(link,price);
   slide.classList.add('site-plan');
   slide.replaceChildren(photo,drawing,actions);
@@ -604,5 +604,30 @@ if (calendarView && filmView) {
     history.replaceState(history.state, '', '/');
     if (oldState.searchParams.get('reserva') === '1') openView(calendarView);
     else if (oldState.hash) document.getElementById(oldState.hash.slice(1))?.scrollIntoView();
+  }
+}
+
+const heroPhoto = document.querySelector('.media-hero');
+if (heroPhoto) {
+  const rental = document.createElement('div');
+  rental.className = 'hero-rental';
+  rental.innerHTML = '<a href="#local">Barra Norte · Balneário Camboriú</a><a href="/agenda.html"><span class="rental-pin" aria-hidden="true">⌂</span><span><strong>ALUGAR</strong><small><span>Exemplo de diária</span> · <span data-example-rate>R$ 750</span></small></span></a>';
+  heroPhoto.querySelector('figcaption').after(rental);
+  const updateExample = () => {
+    rental.querySelector('[data-example-rate]').textContent = new Intl.NumberFormat(document.documentElement.lang, {
+      style: 'currency', currency: 'BRL', currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0,
+    }).format(750);
+  };
+  document.addEventListener('marazul:language', updateExample);
+  updateExample();
+
+  const mobile = document.querySelector('.region-video-mobile');
+  const desktop = document.querySelector('.region-video-desktop');
+  const video = mobile?.querySelector('figure');
+  if (video && desktop) {
+    const wide = matchMedia('(min-width: 781px)');
+    const placeVideo = () => (wide.matches ? desktop : mobile).append(video);
+    wide.addEventListener('change', placeVideo);
+    placeVideo();
   }
 }

@@ -302,7 +302,8 @@ const offers = [
   ['2027-01-18','2027-02-04',550,0],
   ['2027-02-05','2027-02-09',0,3500],
 ].map(([a,b,rate,packagePrice])=>({a:Date.parse(a),b:Date.parse(b),rate,packagePrice}));
-const currency=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const formatCurrency = amount => new Intl.NumberFormat(document.documentElement.lang,{style:'currency',currency:'BRL',maximumFractionDigits:0}).format(amount);
+const text = phrase => window.MarAzulLanguage?.t(phrase) ?? phrase;
 function quoteStay(first,last){
   let total=0;
   for(const offer of offers){
@@ -321,8 +322,6 @@ const seasonStart = Date.parse('2026-12-26');
 const lastNight = Date.parse('2027-02-09');
 const paidNights = new Set([]);
 const minimum = Math.max(Date.parse(localToday),Date.parse('2026-12-26'));
-const monthFormat = new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric',timeZone:'UTC'});
-const dateFormat = new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC'});
 const grid = $('calendar'), summary = $('summary'), whatsapp = $('whatsapp');
 const dateAt = (year,month,date) => Date.UTC(year,month,date);
 const current = new Date(Math.min(minimum,lastNight));
@@ -357,11 +356,16 @@ function selectNight(stamp){
 }
 function renderCalendar(focusStamp){
   const first = dateAt(year,month,1);
+  const locale = document.documentElement.lang;
+  const monthFormat = new Intl.DateTimeFormat(locale,{month:'long',year:'numeric',timeZone:'UTC'});
+  const dateFormat = new Intl.DateTimeFormat(locale,{timeZone:'UTC'});
   $('month').textContent = monthFormat.format(first);
   $('prevMonth').disabled = dateAt(year,month+1,1) - day <= minimum;
   $('nextMonth').disabled = dateAt(year,month+1,1)>lastNight;
   grid.replaceChildren();
-  for(const name of ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb']){
+  const weekday = new Intl.DateTimeFormat(locale,{weekday:'short',timeZone:'UTC'});
+  for(let i=0;i<7;i++){
+    const name = weekday.format(Date.UTC(2026,11,6+i));
     const label = document.createElement('span');
     label.className = 'weekday'; label.textContent = name; grid.append(label);
   }
@@ -371,7 +375,7 @@ function renderCalendar(focusStamp){
     button.type='button'; button.className='day'; button.disabled=stamp<minimum||stamp>lastNight||occupied(stamp);
     if(occupied(stamp))button.classList.add('blocked');
     button.textContent=new Date(stamp).getUTCDate();
-    button.setAttribute('aria-label',dateFormat.format(stamp)+(occupied(stamp)?' — indisponível':''));
+    button.setAttribute('aria-label',dateFormat.format(stamp)+(occupied(stamp)?' — '+text('indisponível'):''));
     button.setAttribute('aria-pressed',String(start!==null&&stamp>=start&&stamp<=(end??start)));
     button.onclick=()=>selectNight(stamp);
     const cell=document.createElement('div');
@@ -381,9 +385,9 @@ function renderCalendar(focusStamp){
     const offer=offers.find(item=>stamp>=item.a&&stamp<=item.b);
     if(offer&&stamp>=minimum){
       const rate=offer.packagePrice?offer.packagePrice/5:offer.rate;
-      price.textContent=currency.format(rate);
+      price.textContent=formatCurrency(rate);
       if(occupied(stamp))price.classList.add('is-blocked');
-      button.setAttribute('aria-label',button.getAttribute('aria-label')+', '+currency.format(rate)+' por noite'+(offer.packagePrice?', pacote de cinco noites':''));
+      button.setAttribute('aria-label',button.getAttribute('aria-label')+', '+formatCurrency(rate)+' '+text('por noite')+(offer.packagePrice?', pacote de cinco noites':''));
     }else{price.setAttribute('aria-hidden','true');price.textContent='—';}
     cell.append(price,button);
     grid.append(cell);
@@ -402,19 +406,19 @@ function renderCalendar(focusStamp){
   }
   combo.hidden=!comboText;
   whatsapp.hidden=start===null||!!selectionError;
-  if(selectionError){summary.textContent=selectionError;return;}
+  if(selectionError){summary.textContent=text(selectionError);return;}
   if(start===null){summary.textContent=minimum>lastNight?'Temporada encerrada.':'Toque em uma data para começar.';whatsapp.removeAttribute('href');return;}
   const checkout=(end??start)+day;
   const count=(checkout-start)/day;
-  const nights=count+(count===1?' noite':' noites');
+  const nights=count+' '+text(count===1?'noite':'noites');
   const arrivalText=dateFormat.format(start), departureText=dateFormat.format(checkout);
   const quote=quoteStay(start,checkout-day);
-  summary.textContent=nights+' · Entrada '+arrivalText+' · Saída '+departureText;
-  if(quote.error){summary.textContent+=' · '+quote.error;whatsapp.hidden=true;whatsapp.removeAttribute('href');return;}
+  summary.textContent=nights+' · '+text('Entrada de reserva')+' '+arrivalText+' · '+text('Saída de reserva')+' '+departureText;
+  if(quote.error){summary.textContent+=' · '+text(quote.error);whatsapp.hidden=true;whatsapp.removeAttribute('href');return;}
   summary.textContent+=' · '+currency.format(quote.total)+' em hospedagem';
 
-  const message='Olá, Dwight Anne! Gostaria de consultar a disponibilidade do apartamento da Rua Miguel Matte, 130, em Balneário Camboriú.\nEntrada: '+arrivalText+'\nSaída: '+departureText+'\n'+nights+'.';
-  whatsapp.href='https://wa.me/554784911003?text='+encodeURIComponent(message+String.fromCharCode(10)+'Hospedagem: '+currency.format(quote.total)+'.');
+  const message=text('Olá, Dwight Anne! Gostaria de consultar a disponibilidade do apartamento da Rua Miguel Matte, 130, em Balneário Camboriú.')+'\n'+text('Entrada de reserva')+': '+arrivalText+'\n'+text('Saída de reserva')+': '+departureText+'\n'+nights+'.';
+  whatsapp.href='https://wa.me/554784911003?text='+encodeURIComponent(message+String.fromCharCode(10)+text('Hospedagem')+': '+formatCurrency(quote.total)+'.');
   hostWhatsapp.href=whatsapp.href;
 }
 function changeMonth(offset){
@@ -424,6 +428,7 @@ function changeMonth(offset){
 $('clearNights').onclick=()=>{start=null;end=null;selectionError='';renderCalendar();};
 $('prevMonth').onclick=()=>changeMonth(-1);
 $('nextMonth').onclick=()=>changeMonth(1);
+document.addEventListener('marazul:language', () => renderCalendar());
 renderCalendar();
 $('mapButton').onclick=()=>{
   const frame=$('mapFrame');

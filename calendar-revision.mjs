@@ -38,7 +38,7 @@ const changes = [
   [/  const combo=\$\('comboLabel'\);[\s\S]*?(?=  whatsapp\.hidden)/, `  const combo=$('comboLabel');
   combo.hidden=true;
 `],
-  ["  summary.textContent+=' · '+currency.format(quote.total)+' em hospedagem';", `  summary.textContent+=' · Total '+currency.format(quote.total);
+  ["  summary.textContent+=' · '+currency.format(quote.total)+' em hospedagem';", `  summary.textContent+=' · Total '+formatCurrency(quote.total);
 `],
   ["start=null;end=null;selectionError='';renderCalendar();","start=null;end=null;anchor=null;selectionError='';renderCalendar();"],
   ["Réveillon de 29/12/2026 a 03/01/2027: R$ 8.490 por 5 noites. Carnaval de 05 a 10/02/2027: R$ 3.500 por 5 noites.", "Réveillon de 29/12/2026 a 02/01/2027: R$ 1.698 por noite. Carnaval de 05 a 09/02/2027: R$ 700 por noite."],
