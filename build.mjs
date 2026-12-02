@@ -5,7 +5,7 @@ const address = new URL(process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL 
 if (!['https:', 'http:'].includes(address.protocol)) throw new Error('Invalid site URL');
 const canonical = new URL('/', address).href;
 const searchPreview = new URL('/media/mar-azul-mapa-fotos.webp', canonical).href;
-const socialPreview = new URL('/media/mar-azul-facebook-anfitria.png', canonical).href;
+const socialPreview = new URL('/media/mar-azul-facebook-garagem-sala.png', canonical).href;
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 const source = await readFile('index.html', 'utf8');
 const page = source.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/, (_, raw) => {
@@ -43,7 +43,7 @@ const seo = [
   '<meta property="og:image:width" content="1200">',
   '<meta property="og:image:height" content="630">',
   '<meta property="og:image:type" content="image/png">',
-  '<meta property="og:image:alt" content="Mapa com o pino do Edifício Mar Azul com fotos do quarto, da anfitriã Dwight Anne Schmitz e da vista">',
+  '<meta property="og:image:alt" content="Mapa com o pino do Edifício Mar Azul com fotos do quarto, garagem, sala, vista e anfitriã Dwight Anne Schmitz">',
   '<meta name="twitter:card" content="summary_large_image">',
 ].join('\n');
 await mkdir('dist', { recursive: true });
@@ -51,6 +51,7 @@ await mkdir('dist/media', {recursive:true});
 await writeFile('dist/media/mar-azul-mapa-fotos.webp', await readFile('mar-azul-mapa-fotos.webp'));
 await writeFile('dist/media/mar-azul-facebook.jpg', await readFile('mar-azul-facebook.jpg'));
 await writeFile('dist/media/mar-azul-facebook-anfitria.png', await readFile('mar-azul-facebook-anfitria.png'));
+await writeFile('dist/media/mar-azul-facebook-garagem-sala.png', await readFile('mar-azul-facebook-garagem-sala.png'));
 const files=JSON.parse((await Promise.all([0, 1, 2, 3, 4, 5].map(i=>readFile('media-'+i+'.txt','utf8')))).join(''));
 for (const [name, data] of Object.entries(files)) {
   if (/\.(webp|png|jpe?g)$/i.test(name)) await writeFile('dist/media/' + name, Buffer.from(data, 'base64'));
