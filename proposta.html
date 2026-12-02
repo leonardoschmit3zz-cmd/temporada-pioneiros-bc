@@ -297,10 +297,19 @@ viewer.addEventListener('click', event => { if (event.target === viewer) viewer.
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         observer.unobserve(entry.target);
-        entry.target.animate?.(
-          [{ opacity: .45, transform: 'translateY(14px)' }, { opacity: 1, transform: 'translateY(0)' }],
-          { duration: 420, easing: 'cubic-bezier(.2,.65,.25,1)' }
+        const panel = entry.target;
+        const amenity = panel.parentElement?.matches('.facts');
+        const delay = amenity ? Array.from(panel.parentElement.children).indexOf(panel) * 75 : 0;
+        panel.animate?.(
+          [{ opacity: .56, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }],
+          { duration: 420, delay, easing: 'cubic-bezier(.2,.65,.25,1)', fill: delay ? 'backwards' : 'none' }
         );
+        if (panel.matches('.media-hero')) {
+          panel.querySelector('img')?.animate?.(
+            [{ filter: 'grayscale(.85)' }, { filter: 'grayscale(0)' }],
+            { duration: 760, easing: 'ease-out' }
+          );
+        }
       }
     }, { threshold: .08 });
     panels.forEach(panel => observer.observe(panel));
