@@ -133,7 +133,14 @@ for (const gallery of document.querySelectorAll('mar-azul-photos')) {
         mainPhoto.alt = label;
         caption.textContent = label;
         if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
-          mainPhoto.animate([{opacity:.54,filter:'saturate(.8)'},{opacity:1,filter:'saturate(1)'}],{duration:380,easing:'ease-out'});
+          const selected = mainPhoto.src;
+          mainPhoto.decode().then(() => {
+            if (mainPhoto.src !== selected) return;
+            mainPhoto.animate?.(
+              [{filter:'grayscale(.7)',opacity:.74},{filter:'grayscale(0)',opacity:1}],
+              {duration:460,easing:'ease-out'}
+            );
+          }).catch(() => {});
         }
       };
       row.append(button);
