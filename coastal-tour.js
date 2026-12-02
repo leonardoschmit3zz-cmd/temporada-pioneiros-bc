@@ -8,10 +8,13 @@ for (const tour of document.querySelectorAll('[data-coastal-tour]')) {
     index = next;
     slides.forEach((slide,i) => {slide.hidden = i !== next;});
     buttons.forEach((button,i) => button.setAttribute('aria-pressed', String(i === next)));
+    const current = slides[next];
+    const heading = tour.querySelector('.walk-time strong');
     const description = tour.querySelector('.walk-time small');
-    if (description) description.textContent = next < 2
-      ? 'Mar Azul até a Praia Central · tempo estimado'
-      : 'Mar Azul até a roda-gigante · tempo estimado';
+    if (heading) heading.textContent = current.classList.contains('map-spotlight')
+      ? 'Localização do Mar Azul'
+      : current.classList.contains('site-plan') ? '2 minutos a pé' : buttons[next].textContent;
+    if (description) description.textContent = current.dataset.walkDescription || 'Barra Norte · Balneário Camboriú';
   }
   function schedule() {
     clearTimeout(timer);
@@ -21,7 +24,7 @@ for (const tour of document.querySelectorAll('[data-coastal-tour]')) {
       if (playing && visible && !route.closest('[hidden]')) route.unpauseAnimations?.();
       else { route.pauseAnimations?.(); }
     }
-    if (playing && visible) timer = setTimeout(() => {show((index+1)%slides.length);schedule();},index%2===0?6500:3600);
+    if (playing && visible) timer = setTimeout(() => {show((index+1)%slides.length);schedule();},Number(slides[index].dataset.slideDuration) || 3600);
   }
   buttons.forEach((button,i) => button.onclick=()=>{playing=false;show(i);schedule();});
   toggle.onclick=()=>{playing=!playing;schedule();};
