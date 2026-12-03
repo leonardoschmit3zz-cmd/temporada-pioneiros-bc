@@ -6,6 +6,7 @@ if (!['https:', 'http:'].includes(address.protocol)) throw new Error('Invalid si
 const canonical = new URL('/', address).href;
 const searchPreview = new URL('/media/mar-azul-mapa-fotos.webp', canonical).href;
 const socialPreview = new URL('/media/mar-azul-compartilhar-grade.jpg', canonical).href;
+const socialVideo = new URL('/media/mar-azul-previa-compartilhamento.mp4', canonical).href;
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 const source = await readFile('index.html', 'utf8');
 const page = source.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/, (_, raw) => {
@@ -43,6 +44,11 @@ const seo = [
   '<meta property="og:image:width" content="1200">',
   '<meta property="og:image:height" content="630">',
   '<meta property="og:image:type" content="image/jpeg">',
+  `<meta property="og:video" content="${escape(socialVideo)}">`,
+  `<meta property="og:video:secure_url" content="${escape(socialVideo)}">`,
+  '<meta property="og:video:type" content="video/mp4">',
+  '<meta property="og:video:width" content="1200">',
+  '<meta property="og:video:height" content="630">',
   '<meta property="og:image:alt" content="Grade de fotos do Mar Azul com o mapa da Rua Miguel Matte, 130, quarto, sala, cozinha, garagem, vista e Dwight Anne Schmitz">',
   '<meta name="twitter:card" content="summary_large_image">',
 ].join('\n');
@@ -53,6 +59,7 @@ await writeFile('dist/media/mar-azul-facebook.jpg', await readFile('mar-azul-fac
 await writeFile('dist/media/mar-azul-facebook-anfitria.png', await readFile('mar-azul-facebook-anfitria.png'));
 await writeFile('dist/media/mar-azul-facebook-garagem-sala.png', await readFile('mar-azul-facebook-garagem-sala.png'));
 await writeFile('dist/media/mar-azul-compartilhar-grade.jpg', await readFile('mar-azul-compartilhar-grade.jpg'));
+await writeFile('dist/media/mar-azul-previa-compartilhamento.mp4', await readFile('mar-azul-previa-compartilhamento.mp4'));
 const files=JSON.parse((await Promise.all([0, 1, 2, 3, 4, 5].map(i=>readFile('media-'+i+'.txt','utf8')))).join(''));
 for (const [name, data] of Object.entries(files)) {
   if (/\.(webp|png|jpe?g)$/i.test(name)) await writeFile('dist/media/' + name, Buffer.from(data, 'base64'));
