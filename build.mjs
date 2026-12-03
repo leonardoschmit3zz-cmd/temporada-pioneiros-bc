@@ -5,8 +5,8 @@ const address = new URL(process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL 
 if (!['https:', 'http:'].includes(address.protocol)) throw new Error('Invalid site URL');
 const canonical = new URL('/', address).href;
 const searchPreview = new URL('/media/mar-azul-mapa-fotos.webp', canonical).href;
-const socialPreview = new URL('/media/mar-azul-compartilhar-grade.jpg', canonical).href;
-const socialVideo = new URL('/media/mar-azul-previa-compartilhamento.mp4', canonical).href;
+const socialPreview = new URL('/media/mar-azul-capa-barra-norte.jpg', canonical).href;
+const socialVideo = new URL('/media/mar-azul-compartilhar-barra-norte.mp4', canonical).href;
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 const source = await readFile('index.html', 'utf8');
 const page = source.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/, (_, raw) => {
@@ -49,7 +49,7 @@ const seo = [
   '<meta property="og:video:type" content="video/mp4">',
   '<meta property="og:video:width" content="1200">',
   '<meta property="og:video:height" content="630">',
-  '<meta property="og:image:alt" content="Grade de fotos do Mar Azul com o mapa da Rua Miguel Matte, 130, quarto, sala, cozinha, garagem, vista e Dwight Anne Schmitz">',
+  '<meta property="og:image:alt" content="Deck do Pontal Norte, quarto do Mar Azul e mapa da Rua Miguel Matte, 130, em Balneário Camboriú">',
   '<meta name="twitter:card" content="summary_large_image">',
 ].join('\n');
 await mkdir('dist', { recursive: true });
@@ -60,6 +60,8 @@ await writeFile('dist/media/mar-azul-facebook-anfitria.png', await readFile('mar
 await writeFile('dist/media/mar-azul-facebook-garagem-sala.png', await readFile('mar-azul-facebook-garagem-sala.png'));
 await writeFile('dist/media/mar-azul-compartilhar-grade.jpg', await readFile('mar-azul-compartilhar-grade.jpg'));
 await writeFile('dist/media/mar-azul-previa-compartilhamento.mp4', await readFile('mar-azul-previa-compartilhamento.mp4'));
+await writeFile('dist/media/mar-azul-capa-barra-norte.jpg', await readFile('mar-azul-capa-barra-norte.jpg'));
+await writeFile('dist/media/mar-azul-compartilhar-barra-norte.mp4', await readFile('mar-azul-compartilhar-barra-norte.mp4'));
 const files=JSON.parse((await Promise.all([0, 1, 2, 3, 4, 5].map(i=>readFile('media-'+i+'.txt','utf8')))).join(''));
 for (const [name, data] of Object.entries(files)) {
   if (/\.(webp|png|jpe?g)$/i.test(name)) await writeFile('dist/media/' + name, Buffer.from(data, 'base64'));
