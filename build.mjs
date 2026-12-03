@@ -6,7 +6,6 @@ if (!['https:', 'http:'].includes(address.protocol)) throw new Error('Invalid si
 const canonical = new URL('/', address).href;
 const searchPreview = new URL('/media/mar-azul-mapa-fotos.webp', canonical).href;
 const socialPreview = new URL('/media/mar-azul-capa-barra-norte.jpg', canonical).href;
-const socialVideo = new URL('/media/mar-azul-compartilhar-barra-norte.mp4', canonical).href;
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 const source = await readFile('index.html', 'utf8');
 const page = source.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/, (_, raw) => {
@@ -44,11 +43,6 @@ const seo = [
   '<meta property="og:image:width" content="1200">',
   '<meta property="og:image:height" content="630">',
   '<meta property="og:image:type" content="image/jpeg">',
-  `<meta property="og:video" content="${escape(socialVideo)}">`,
-  `<meta property="og:video:secure_url" content="${escape(socialVideo)}">`,
-  '<meta property="og:video:type" content="video/mp4">',
-  '<meta property="og:video:width" content="1200">',
-  '<meta property="og:video:height" content="630">',
   '<meta property="og:image:alt" content="Deck do Pontal Norte, quarto do Mar Azul e mapa da Rua Miguel Matte, 130, em Balneário Camboriú">',
   '<meta name="twitter:card" content="summary_large_image">',
 ].join('\n');
