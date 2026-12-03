@@ -5,7 +5,7 @@ const address = new URL(process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL 
 if (!['https:', 'http:'].includes(address.protocol)) throw new Error('Invalid site URL');
 const canonical = new URL('/', address).href;
 const searchPreview = new URL('/media/mar-azul-mapa-fotos.webp', canonical).href;
-const socialPreview = new URL('/media/mar-azul-capa-barra-norte.jpg', canonical).href;
+const socialPreview = new URL('/media/mar-azul-capa-abertura.jpg', canonical).href;
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 const source = await readFile('index.html', 'utf8');
 const page = source.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/, (_, raw) => {
@@ -43,7 +43,7 @@ const seo = [
   '<meta property="og:image:width" content="1200">',
   '<meta property="og:image:height" content="630">',
   '<meta property="og:image:type" content="image/jpeg">',
-  '<meta property="og:image:alt" content="Deck do Pontal Norte, quarto do Mar Azul e mapa da Rua Miguel Matte, 130, em Balneário Camboriú">',
+  '<meta property="og:image:alt" content="Janela do quarto do Mar Azul e vista da Barra Norte, em Balneário Camboriú">',
   '<meta name="twitter:card" content="summary_large_image">',
 ].join('\n');
 await mkdir('dist', { recursive: true });
@@ -55,6 +55,7 @@ await writeFile('dist/media/mar-azul-facebook-garagem-sala.png', await readFile(
 await writeFile('dist/media/mar-azul-compartilhar-grade.jpg', await readFile('mar-azul-compartilhar-grade.jpg'));
 await writeFile('dist/media/mar-azul-previa-compartilhamento.mp4', await readFile('mar-azul-previa-compartilhamento.mp4'));
 await writeFile('dist/media/mar-azul-capa-barra-norte.jpg', await readFile('mar-azul-capa-barra-norte.jpg'));
+await writeFile('dist/media/mar-azul-capa-abertura.jpg', await readFile('mar-azul-capa-abertura.jpg'));
 await writeFile('dist/media/mar-azul-compartilhar-barra-norte.mp4', await readFile('mar-azul-compartilhar-barra-norte.mp4'));
 const files=JSON.parse((await Promise.all([0, 1, 2, 3, 4, 5].map(i=>readFile('media-'+i+'.txt','utf8')))).join(''));
 for (const [name, data] of Object.entries(files)) {
