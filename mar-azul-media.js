@@ -330,7 +330,7 @@ for (const slide of document.querySelectorAll('.coast-stage figure:not(.map-spot
   const price = document.createElement('a');
   price.className = 'plan-price';
   price.href = '/agenda.html';
-  price.textContent = 'Exemplo de diária · R$ 750';
+  price.textContent = 'Exemplo de diária · R$ 550';
   price.setAttribute('aria-label','Consultar datas');
   actions.append(link,price);
   slide.classList.add('site-plan');
@@ -611,12 +611,12 @@ const heroPhoto = document.querySelector('.media-hero');
 if (heroPhoto) {
   const rental = document.createElement('div');
   rental.className = 'hero-rental';
-  rental.innerHTML = '<a href="#local">Barra Norte · Balneário Camboriú</a><a href="/agenda.html"><span class="rental-pin" aria-hidden="true">⌂</span><span><strong>ALUGAR</strong><small><span>Exemplo de diária</span> · <span data-example-rate>R$ 750</span></small></span></a>';
+  rental.innerHTML = '<a href="#local">Barra Norte · Balneário Camboriú</a><a href="/agenda.html"><span class="rental-pin" aria-hidden="true">⌂</span><span><strong>ALUGAR</strong><small><span>Exemplo de diária</span> · <span data-example-rate>R$ 550</span></small></span></a>';
   heroPhoto.querySelector('figcaption').after(rental);
   const updateExample = () => {
     rental.querySelector('[data-example-rate]').textContent = new Intl.NumberFormat(document.documentElement.lang, {
       style: 'currency', currency: 'BRL', currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0,
-    }).format(750);
+    }).format(550);
   };
   document.addEventListener('marazul:language', updateExample);
   updateExample();

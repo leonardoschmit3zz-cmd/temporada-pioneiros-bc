@@ -146,7 +146,7 @@ e estadia a partir de|and stays from|y estancias desde
 Os livros e algumas peças de decoração ficam no apartamento.|The books and some decorative items stay in the apartment.|Los libros y algunas piezas decorativas se quedan en el apartamento.
 O relógio antigo fica no local e deve permanecer desligado.|The antique clock stays in place and should remain switched off.|El reloj antiguo se queda en el apartamento y debe permanecer apagado.
 Exemplo de diária|Sample nightly rate|Ejemplo de tarifa por noche
-Exemplo de diária · R$ 750|Sample nightly rate · R$ 750|Ejemplo de tarifa por noche · R$ 750
+Exemplo de diária · R$ 550|Sample nightly rate · R$ 550|Ejemplo de tarifa por noche · R$ 550
 Falar com Dwight no Instagram|Contact Dwight on Instagram|Contactar con Dwight en Instagram
 Falar com a anfitriã no WhatsApp|Contact the host on WhatsApp|Contactar con la anfitriona por WhatsApp
 Prévia do Instagram da anfitriã|Preview of the host’s Instagram|Vista previa del Instagram de la anfitriona
